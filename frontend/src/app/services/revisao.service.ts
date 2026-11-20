@@ -47,6 +47,24 @@ export interface ResultadoGeracao<T> {
   doBanco: boolean;
 }
 
+export interface TentativaQuiz {
+  id: number;
+  materiaNome: string;
+  totalQuestoes: number;
+  acertos: number;
+  duracaoSegundos: number;
+  origem: 'IA' | 'BANCO';
+  criadaEm: string;
+}
+
+export interface EvolucaoQuiz {
+  tentativas: TentativaQuiz[];
+  /** % de acerto média (0 a 100), ou null se não houver tentativas ainda. */
+  percentualMedio: number | null;
+  /** Pontos percentuais entre o bloco recente e o bloco anterior (positivo = melhorando). */
+  tendenciaPercentual: number | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class RevisaoService {
   private http = inject(HttpClient);
@@ -90,5 +108,21 @@ export class RevisaoService {
     return this.http.get<QuestaoQuiz[]>(`${this.api.replace('/materias', '/banco')}/questoes`, {
       params: { materia: nomeMateria },
     });
+  }
+
+  /**
+   * Registra uma rodada de quiz TERMINADA (acertos, total de questões, tempo gasto) e devolve a
+   * evolução já atualizada nessa matéria — sem isto não há como saber se o aluno está
+   * evoluindo, só o placar da última rodada.
+   */
+  registrarResultadoQuiz(materiaId: number, totalQuestoes: number, acertos: number, duracaoSegundos: number,
+                         origem: 'IA' | 'BANCO'): Observable<EvolucaoQuiz> {
+    return this.http.post<EvolucaoQuiz>(`${this.api}/${materiaId}/revisao/quiz/resultado`,
+      { totalQuestoes, acertos, duracaoSegundos, origem });
+  }
+
+  /** Histórico e tendência de uma matéria, sem registrar nada novo. */
+  evolucaoQuiz(materiaId: number): Observable<EvolucaoQuiz> {
+    return this.http.get<EvolucaoQuiz>(`${this.api}/${materiaId}/revisao/quiz/evolucao`);
   }
 }

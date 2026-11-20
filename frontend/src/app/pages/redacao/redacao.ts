@@ -11,10 +11,11 @@
 // 30 linhas, perder isso por trocar de aba ou por erro de rede é o pior cenário da tela.
 // Todo acesso ao localStorage é protegido por try/catch (aba anônima, armazenamento bloqueado).
 
+import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CorrecaoRedacao, RedacaoService } from '../../services/redacao.service';
+import { CorrecaoRedacao, EnviarRedacaoReferencia, RedacaoService } from '../../services/redacao.service';
 import { Icone } from '../../shared/icone';
 
 type Estado = 'escrevendo' | 'corrigindo' | 'resultado';
@@ -28,7 +29,7 @@ const MINIMO_TEMA = 5;
 @Component({
   selector: 'app-redacao',
   standalone: true,
-  imports: [FormsModule, Icone],
+  imports: [FormsModule, Icone, DatePipe],
   templateUrl: './redacao.html',
   styleUrl: './redacao.css',
   host: { class: 'pagina' },
@@ -38,6 +39,7 @@ export class Redacao implements OnInit {
 
   readonly minimoDePalavras = MINIMO_DE_PALAVRAS;
   readonly maximoDeCaracteres = MAXIMO_DE_CARACTERES;
+  readonly notasValidas = [0, 40, 80, 120, 160, 200];
 
   estado = signal<Estado>('escrevendo');
   tema = signal('');
@@ -46,6 +48,22 @@ export class Redacao implements OnInit {
   correcao = signal<CorrecaoRedacao | null>(null);
   /** null = ainda não sabemos (cota não carregou); a tela não bloqueia por isso. */
   restantes = signal<number | null>(null);
+
+  /** Últimas correções do aluno — carregado uma vez, atualizado depois de cada correção nova. */
+  historico = signal<CorrecaoRedacao[]>([]);
+
+  /** Formulário (recolhido por padrão) para enviar uma redação-modelo de fonte oficial, usada
+   *  para calibrar as próximas correções — ver RedacaoService.corrigir() no backend. */
+  mostrarFormReferencia = signal(false);
+  enviandoReferencia = signal(false);
+  referenciaEnviada = signal(false);
+  erroReferencia = signal('');
+  /** Rascunho do formulário de upload — objeto simples (não signal), só para o [(ngModel)]. */
+  novaReferencia: EnviarRedacaoReferencia = {
+    tema: '', textoMotivador: '', redacaoModelo: '',
+    notaC1: 200, notaC2: 200, notaC3: 200, notaC4: 200, notaC5: 200,
+    fonte: '', ano: undefined,
+  };
 
   palavras = computed(() => {
     const limpo = this.texto().trim();
@@ -78,6 +96,14 @@ export class Redacao implements OnInit {
       next: cota => this.restantes.set(cota.restantes),
       error: () => this.restantes.set(null),
     });
+    this.carregarHistorico();
+  }
+
+  private carregarHistorico(): void {
+    this.redacao.historico().subscribe({
+      next: lista => this.historico.set(lista),
+      error: () => this.historico.set([]),
+    });
   }
 
   mudarTema(valor: string): void {
@@ -100,6 +126,7 @@ export class Redacao implements OnInit {
         this.correcao.set(resultado);
         this.restantes.set(resultado.correcoesRestantes);
         this.estado.set('resultado');
+        this.carregarHistorico();
       },
       error: (falha: HttpErrorResponse) => {
         // O texto NUNCA é apagado em caso de erro: volta para a edição com tudo no lugar.
@@ -162,5 +189,36 @@ export class Redacao implements OnInit {
     } catch {
       // idem
     }
+  }
+
+  // ---------- redações-modelo de fonte oficial (calibração da correção) ----------
+
+  alternarFormReferencia(): void {
+    this.mostrarFormReferencia.update(v => !v);
+    this.referenciaEnviada.set(false);
+    this.erroReferencia.set('');
+  }
+
+  enviarReferencia(): void {
+    this.enviandoReferencia.set(true);
+    this.erroReferencia.set('');
+    this.redacao.enviarReferencia(this.novaReferencia).subscribe({
+      next: () => {
+        this.enviandoReferencia.set(false);
+        this.referenciaEnviada.set(true);
+        this.novaReferencia = {
+          tema: '', textoMotivador: '', redacaoModelo: '',
+          notaC1: 200, notaC2: 200, notaC3: 200, notaC4: 200, notaC5: 200,
+          fonte: '', ano: undefined,
+        };
+      },
+      error: (falha: HttpErrorResponse) => {
+        this.enviandoReferencia.set(false);
+        const doServidor = falha.error?.message;
+        this.erroReferencia.set(typeof doServidor === 'string' && doServidor
+          ? doServidor
+          : 'Não foi possível enviar a redação-modelo agora.');
+      },
+    });
   }
 }

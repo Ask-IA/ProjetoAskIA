@@ -120,6 +120,21 @@
         <h2 class="rotulo-secao"><app-icone nome="brilho" [tamanho]="18" /> XP</h2>
         <p class="numero-grande">{{ g.xp }} XP</p>
         <p class="detalhe">{{ g.perguntasRespondidas }} {{ g.perguntasRespondidas === 1 ? 'pergunta respondida' : 'perguntas respondidas' }} no Ask IA</p>
+        @if (g.quiz.percentualMedio !== null) {
+          <p class="detalhe">
+            Quiz: {{ g.quiz.percentualMedio | number:'1.0-0' }}% de acerto médio ({{ g.quiz.tentativas }}
+            {{ g.quiz.tentativas === 1 ? 'tentativa' : 'tentativas' }})
+            @if (g.quiz.tendenciaPercentual !== null) {
+              @if (g.quiz.tendenciaPercentual > 0) {
+                · <span class="evolucao-positiva">evoluindo (+{{ g.quiz.tendenciaPercentual | number:'1.0-0' }} p.p.)</span>
+              } @else if (g.quiz.tendenciaPercentual < 0) {
+                · <span class="evolucao-negativa">caiu ({{ g.quiz.tendenciaPercentual | number:'1.0-0' }} p.p.)</span>
+              } @else {
+                · estável
+              }
+            }
+          </p>
+        }
       </section>
 
       <section class="cartao-app">

@@ -1,19 +1,27 @@
 package com.aski.IA.service;
 
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.aski.IA.dto.CartaoGeradoDTO;
+import com.aski.IA.dto.EvolucaoQuizDTO;
 import com.aski.IA.dto.FlashcardBancoDTO;
 import com.aski.IA.dto.FlashcardRespostaDTO;
 import com.aski.IA.dto.QuestaoBancoDTO;
 import com.aski.IA.dto.QuestaoGeradaDTO;
 import com.aski.IA.dto.ResultadoGeracaoDTO;
+import com.aski.IA.dto.TentativaQuizDTO;
+import com.aski.IA.dto.TentativaQuizRequestDTO;
 import com.aski.IA.exception.IaIndisponivelException;
 import com.aski.IA.model.MateriaModel;
+import com.aski.IA.model.TentativaQuizModel;
 import com.aski.IA.model.TopicoModel;
+import com.aski.IA.model.UserModel;
+import com.aski.IA.repository.TentativaQuizRepository;
+import com.aski.IA.repository.UserRepository;
 
 /**
  * Flashcards e quiz gerados pela IA, a partir das matérias/tópicos que o próprio aluno já
@@ -32,15 +40,23 @@ import com.aski.IA.model.TopicoModel;
 @Service
 public class RevisaoService {
 
+    private static final List<String> ORIGENS_VALIDAS = List.of("IA", "BANCO");
+
     private final MateriaService materiaService;
     private final IaService iaService;
     private final BancoConteudoService bancoConteudoService;
+    private final TentativaQuizRepository tentativaQuizRepository;
+    private final UserRepository userRepository;
 
     public RevisaoService(MateriaService materiaService, IaService iaService,
-                          BancoConteudoService bancoConteudoService) {
+                          BancoConteudoService bancoConteudoService,
+                          TentativaQuizRepository tentativaQuizRepository,
+                          UserRepository userRepository) {
         this.materiaService = materiaService;
         this.iaService = iaService;
         this.bancoConteudoService = bancoConteudoService;
+        this.tentativaQuizRepository = tentativaQuizRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional(readOnly = true)
@@ -84,5 +100,57 @@ public class RevisaoService {
 
     private List<String> nomesDosTopicos(MateriaModel materia) {
         return materia.getTopicos().stream().map(TopicoModel::getNome).toList();
+    }
+
+    // ---------- histórico de tentativas de quiz (evolução real, não só o placar da última) ----------
+
+    /**
+     * Registra uma rodada de quiz TERMINADA (acertos, total de questões e tempo gasto) e já
+     * devolve a evolução atualizada nessa matéria. Sem isto, a única informação que sobrava
+     * sobre o desempenho do aluno era a última rodada jogada — impossível saber se ele está
+     * melhorando ou piorando ao longo do tempo.
+     */
+    @Transactional
+    public EvolucaoQuizDTO registrarTentativaQuiz(Long usuarioId, Long materiaId, TentativaQuizRequestDTO dto) {
+        MateriaModel materia = materiaService.buscarDoUsuario(usuarioId, materiaId);
+        if (dto == null || dto.totalQuestoes() <= 0) {
+            throw new IllegalArgumentException("Informe quantas questões o quiz tinha.");
+        }
+        if (dto.acertos() < 0 || dto.acertos() > dto.totalQuestoes()) {
+            throw new IllegalArgumentException("O número de acertos não pode ser maior que o total de questões.");
+        }
+        if (dto.duracaoSegundos() < 0) {
+            throw new IllegalArgumentException("Duração inválida.");
+        }
+        String origem = dto.origem() == null ? "" : dto.origem().trim().toUpperCase();
+        if (!ORIGENS_VALIDAS.contains(origem)) {
+            throw new IllegalArgumentException("Origem do quiz inválida.");
+        }
+
+        UserModel usuario = userRepository.findById(usuarioId).orElseThrow();
+        tentativaQuizRepository.save(new TentativaQuizModel(usuario, materia, materia.getNome(),
+                dto.totalQuestoes(), dto.acertos(), dto.duracaoSegundos(), origem));
+
+        return evolucaoQuiz(usuarioId, materiaId);
+    }
+
+    /** Histórico + tendência de uma matéria — GET .../revisao/quiz/evolucao. */
+    @Transactional(readOnly = true)
+    public EvolucaoQuizDTO evolucaoQuiz(Long usuarioId, Long materiaId) {
+        materiaService.buscarDoUsuario(usuarioId, materiaId); // garante que a matéria é do usuário
+        List<TentativaQuizModel> tentativas = tentativaQuizRepository
+                .findTop20ByUsuarioIdAndMateriaIdOrderByCriadaEmDesc(usuarioId, materiaId);
+        return montarEvolucao(tentativas);
+    }
+
+    static EvolucaoQuizDTO montarEvolucao(List<TentativaQuizModel> tentativasMaisRecentesPrimeiro) {
+        List<TentativaQuizDTO> itens = tentativasMaisRecentesPrimeiro.stream()
+                .sorted(Comparator.comparing(TentativaQuizModel::getCriadaEm).reversed())
+                .map(t -> new TentativaQuizDTO(t.getId(), t.getMateriaNome(), t.getTotalQuestoes(), t.getAcertos(),
+                        t.getDuracaoSegundos(), t.getOrigem(), t.getCriadaEm()))
+                .toList();
+        return new EvolucaoQuizDTO(itens,
+                EvolucaoQuizCalculo.percentualMedio(tentativasMaisRecentesPrimeiro),
+                EvolucaoQuizCalculo.tendencia(tentativasMaisRecentesPrimeiro));
     }
 }

@@ -1,5 +1,8 @@
 /* src/app/pages/painel/painel.css */
 
+.evolucao-positiva { color: var(--sucesso); font-weight: 600; }
+.evolucao-negativa { color: var(--erro); font-weight: 600; }
+
 /* Celular: saudação e conta na primeira linha, o botão principal embaixo */
 .topo {
   display: grid;

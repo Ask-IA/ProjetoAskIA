@@ -98,5 +98,96 @@
         </p>
       </div>
     </section>
+
+    @if (historico().length > 0) {
+      <section class="cartao-app historico-redacoes">
+        <h2 class="rotulo-secao">Suas últimas correções</h2>
+        <ul class="lista-historico">
+          @for (h of historico(); track h.id) {
+            <li>
+              <span class="historico-nota">{{ h.notaTotal }}<span>/1000</span></span>
+              <span class="historico-tema">{{ h.motivoNotaZero ? 'Nota zero · ' : '' }}{{ h.criadaEm | date:'dd/MM/yyyy HH:mm' }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="cartao-app form-referencia">
+      <button type="button" class="btn-contorno" (click)="alternarFormReferencia()">
+        {{ mostrarFormReferencia() ? 'Fechar' : 'Enviar uma redação-modelo do ENEM (ajuda a calibrar a correção)' }}
+      </button>
+
+      @if (mostrarFormReferencia()) {
+        <div class="corpo-form-referencia">
+          <p class="detalhe">
+            Envie uma redação de fonte oficial (ex.: nota 1000 divulgada pelo INEP) com as notas reais de
+            cada competência. O sistema usa essas redações como parâmetro de rigor ao corrigir as próximas —
+            é o que ajuda a reduzir a variação entre correções da mesma redação.
+          </p>
+
+          @if (erroReferencia()) {
+            <p class="msg-erro-app" role="alert">{{ erroReferencia() }}</p>
+          }
+          @if (referenciaEnviada()) {
+            <p class="aviso-estimativa">Redação-modelo enviada — obrigado! Ela já pode ser usada nas próximas correções.</p>
+          }
+
+          <div class="campo-app">
+            <label for="ref-tema">Tema</label>
+            <input id="ref-tema" name="ref-tema" type="text" maxlength="300"
+                   [(ngModel)]="novaReferencia.tema" />
+          </div>
+          <div class="campo-app">
+            <label for="ref-texto">Texto completo da redação-modelo</label>
+            <textarea id="ref-texto" name="ref-texto" rows="10" [(ngModel)]="novaReferencia.redacaoModelo"></textarea>
+          </div>
+          <div class="grade-notas-referencia">
+            <div class="campo-app">
+              <label for="ref-c1">Nota C1</label>
+              <select id="ref-c1" name="ref-c1" [(ngModel)]="novaReferencia.notaC1">
+                @for (v of notasValidas; track v) { <option [ngValue]="v">{{ v }}</option> }
+              </select>
+            </div>
+            <div class="campo-app">
+              <label for="ref-c2">Nota C2</label>
+              <select id="ref-c2" name="ref-c2" [(ngModel)]="novaReferencia.notaC2">
+                @for (v of notasValidas; track v) { <option [ngValue]="v">{{ v }}</option> }
+              </select>
+            </div>
+            <div class="campo-app">
+              <label for="ref-c3">Nota C3</label>
+              <select id="ref-c3" name="ref-c3" [(ngModel)]="novaReferencia.notaC3">
+                @for (v of notasValidas; track v) { <option [ngValue]="v">{{ v }}</option> }
+              </select>
+            </div>
+            <div class="campo-app">
+              <label for="ref-c4">Nota C4</label>
+              <select id="ref-c4" name="ref-c4" [(ngModel)]="novaReferencia.notaC4">
+                @for (v of notasValidas; track v) { <option [ngValue]="v">{{ v }}</option> }
+              </select>
+            </div>
+            <div class="campo-app">
+              <label for="ref-c5">Nota C5</label>
+              <select id="ref-c5" name="ref-c5" [(ngModel)]="novaReferencia.notaC5">
+                @for (v of notasValidas; track v) { <option [ngValue]="v">{{ v }}</option> }
+              </select>
+            </div>
+          </div>
+          <div class="campo-app">
+            <label for="ref-fonte">Fonte (ex.: "ENEM 2023 - redação nota 1000, divulgada pelo INEP")</label>
+            <input id="ref-fonte" name="ref-fonte" type="text" maxlength="150" [(ngModel)]="novaReferencia.fonte" />
+          </div>
+          <div class="campo-app">
+            <label for="ref-ano">Ano (opcional)</label>
+            <input id="ref-ano" name="ref-ano" type="number" [(ngModel)]="novaReferencia.ano" />
+          </div>
+
+          <button type="button" class="btn-acento" (click)="enviarReferencia()" [disabled]="enviandoReferencia()">
+            {{ enviandoReferencia() ? 'Enviando…' : 'Enviar redação-modelo' }}
+          </button>
+        </div>
+      }
+    </section>
   }
 }

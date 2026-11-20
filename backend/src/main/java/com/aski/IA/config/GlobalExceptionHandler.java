@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.aski.IA.exception.IaIndisponivelException;
 import com.aski.IA.exception.LimiteDiarioExcedidoException;
 import com.aski.IA.exception.RecursoNaoEncontradoException;
+import com.aski.IA.exception.RedacaoJaCorrigidaException;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.Map;
@@ -54,6 +55,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleIntegridade(DataIntegrityViolationException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Map.of("message", "Esse nome ou e-mail já está em uso."));
+    }
+
+    /** A mesma redação (tema + texto) já foi corrigida antes → 409 (não é erro do pedido, é duplicidade) */
+    @ExceptionHandler(RedacaoJaCorrigidaException.class)
+    public ResponseEntity<Map<String, String>> handleRedacaoJaCorrigida(RedacaoJaCorrigidaException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", ex.getMessage()));
     }
 
     /** Recurso inexistente ou de outro usuário → 404 */

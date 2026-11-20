@@ -23,18 +23,44 @@ export interface CompetenciaCorrigida {
 }
 
 export interface CorrecaoRedacao {
+  /** Id da correção já salva no histórico (null só se, por algum motivo, não pôde ser salva). */
+  id: number | null;
   notaTotal: number; // 0 a 1000
   competencias: CompetenciaCorrigida[];
   comentarioGeral: string | null;
   /** Preenchido só quando a redação inteira recebeu zero (fuga ao tema, texto insuficiente...). */
   motivoNotaZero: string | null;
+  /** -1 nos itens do histórico (não faz sentido pra uma correção já passada). */
   correcoesRestantes: number;
+  criadaEm: string;
 }
 
 export interface CotaRedacao {
   limite: number;
   usadas: number;
   restantes: number;
+}
+
+export interface RedacaoReferencia {
+  id: number;
+  tema: string;
+  notaTotal: number;
+  fonte: string;
+  ano: number | null;
+  criadaEm: string;
+}
+
+export interface EnviarRedacaoReferencia {
+  tema: string;
+  textoMotivador?: string;
+  redacaoModelo: string;
+  notaC1: number;
+  notaC2: number;
+  notaC3: number;
+  notaC4: number;
+  notaC5: number;
+  fonte: string;
+  ano?: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -48,5 +74,21 @@ export class RedacaoService {
 
   cota(): Observable<CotaRedacao> {
     return this.http.get<CotaRedacao>(`${this.api}/cota`);
+  }
+
+  /** Últimas correções do aluno, mais recente primeiro. */
+  historico(): Observable<CorrecaoRedacao[]> {
+    return this.http.get<CorrecaoRedacao[]>(`${this.api}/historico`);
+  }
+
+  /** Upload de uma redação-modelo de fonte oficial (ex.: nota 1000 de uma prova real do ENEM),
+   *  usada para calibrar as próximas correções por IA — ver RedacaoReferenciaModel no backend. */
+  enviarReferencia(dto: EnviarRedacaoReferencia): Observable<RedacaoReferencia> {
+    return this.http.post<RedacaoReferencia>(`${this.api}/referencias`, dto);
+  }
+
+  /** Redações-modelo já enviadas (transparência; nunca mostra o texto completo). */
+  listarReferencias(): Observable<RedacaoReferencia[]> {
+    return this.http.get<RedacaoReferencia[]>(`${this.api}/referencias`);
   }
 }

@@ -70,4 +70,7 @@
 /* a nota fica em --texto: azul é só para o que é tocável */
 .nota { margin: 6px 0; font-size: 2.4rem; font-weight: 700; }
 .comentario { margin: 0 0 14px; color: var(--texto-suave); }
+.evolucao-quiz { margin: 0 0 14px; color: var(--texto-suave); font-size: .875rem; }
+.evolucao-positiva { color: var(--sucesso); font-weight: 600; }
+.evolucao-negativa { color: var(--erro); font-weight: 600; }
 .acoes-final { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }

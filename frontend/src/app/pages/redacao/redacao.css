@@ -81,3 +81,29 @@
 .acoes-resultado .btn-acento,
 .acoes-resultado .btn-contorno { flex: 1; min-width: 200px; max-width: 320px; }
 .restantes { margin: 12px 0 0; color: var(--texto-suave); font-size: .875rem; }
+
+/* ---------- histórico ---------- */
+
+.historico-redacoes,
+.form-referencia { max-width: 760px; margin-top: 16px; }
+
+.lista-historico { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.lista-historico li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--trilha);
+}
+.historico-nota { font-weight: 700; }
+.historico-nota span { color: var(--texto-suave); font-size: .8125rem; font-weight: 600; }
+.historico-tema { color: var(--texto-suave); font-size: .875rem; text-align: right; }
+
+/* ---------- redação-modelo (calibração) ---------- */
+
+.corpo-form-referencia { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+.grade-notas-referencia { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 560px) {
+  .grade-notas-referencia { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

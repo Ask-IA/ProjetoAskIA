@@ -44,6 +44,23 @@
     <p class="comentario">
       {{ foiBem() ? 'Mandou bem! Continue assim.' : 'Vale revisar essa matéria antes de seguir.' }}
     </p>
+    @if (evolucao(); as e) {
+      <p class="evolucao-quiz">
+        Média em {{ materiaEscolhida()?.nome }}: {{ e.percentualMedio | number:'1.0-0' }}% de acerto
+        ({{ e.tentativas.length }} {{ e.tentativas.length === 1 ? 'tentativa registrada' : 'tentativas registradas' }})
+        @if (e.tendenciaPercentual !== null) {
+          @if (e.tendenciaPercentual > 0) {
+            · <span class="evolucao-positiva">evoluindo (+{{ e.tendenciaPercentual | number:'1.0-0' }} p.p. nas últimas rodadas)</span>
+          } @else if (e.tendenciaPercentual < 0) {
+            · <span class="evolucao-negativa">caiu ({{ e.tendenciaPercentual | number:'1.0-0' }} p.p. nas últimas rodadas)</span>
+          } @else {
+            · estável nas últimas rodadas
+          }
+        } @else {
+          · faça mais algumas rodadas para ver a tendência
+        }
+      </p>
+    }
     <div class="acoes-final">
       @if (foiBem()) {
         <button type="button" class="btn-acento" (click)="refazer()">Fazer outro quiz</button>

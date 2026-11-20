@@ -19,6 +19,7 @@
 // Angular não percebe sozinho que uma variável mudou dentro de um subscribe;
 // um signal avisa por conta própria.
 
+import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -37,7 +38,7 @@ const NOME_DO_DIA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta'
 @Component({
   selector: 'app-painel',
   standalone: true,
-  imports: [RouterLink, Icone, ContaAcoes],
+  imports: [RouterLink, Icone, ContaAcoes, DecimalPipe],
   templateUrl: './painel.html',
   styleUrl: './painel.css',
   host: { class: 'pagina' },

@@ -66,11 +66,21 @@ export interface Progresso {
   desempenhos: DesempenhoMateria[];
 }
 
+export interface QuizResumo {
+  tentativas: number;
+  /** % de acerto média (0 a 100) em todas as matérias, ou null se ainda não fez nenhum quiz. */
+  percentualMedio: number | null;
+  /** Pontos percentuais entre as tentativas recentes e as anteriores (positivo = melhorando).
+   *  Null com histórico curto — ver EvolucaoQuizCalculo no backend. */
+  tendenciaPercentual: number | null;
+}
+
 export interface Gamificacao {
   perguntasRespondidas: number;
   diasSeguidos: number;
   usouHoje: boolean;
   xp: number;
+  quiz: QuizResumo;
 }
 
 export interface Conquista {

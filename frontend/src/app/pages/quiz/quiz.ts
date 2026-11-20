@@ -12,17 +12,18 @@
 // - uma linha de explicação por questão;
 // - no resultado, um botão leva aos flashcards.
 
+import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { QuestaoQuiz, RevisaoService } from '../../services/revisao.service';
+import { EvolucaoQuiz, QuestaoQuiz, RevisaoService } from '../../services/revisao.service';
 import { EstudosService, Materia } from '../../services/estudos.service';
 import { Icone } from '../../shared/icone';
 
 @Component({
   selector: 'app-quiz',
   standalone: true,
-  imports: [FormsModule, RouterLink, Icone],
+  imports: [FormsModule, RouterLink, Icone, DecimalPipe],
   templateUrl: './quiz.html',
   styleUrl: './quiz.css',
   host: { class: 'pagina' },
@@ -48,6 +49,13 @@ export class Quiz implements OnInit {
 
   /** true = este lote veio do banco curado (sem IA), não foi gerado agora. */
   doBanco = signal(false);
+
+  /** Quando o quiz atual começou — cronômetro simples para medir o tempo gasto na rodada
+   *  (ver RevisaoService.registrarTentativaQuiz): acertar rápido e acertar devagar não são o
+   *  mesmo sinal de domínio do assunto, mas antes a tela não registrava tempo nenhum. */
+  private inicioEm = 0;
+  /** Evolução devolvida pelo backend depois de registrar o resultado desta rodada. */
+  evolucao = signal<EvolucaoQuiz | null>(null);
 
   atual = computed<QuestaoQuiz | null>(() => this.questoes()[this.indice()] ?? null);
   acertouAtual = computed(() => this.respostaSelecionada() === this.atual()?.correta);
@@ -76,6 +84,8 @@ export class Quiz implements OnInit {
         this.terminou.set(false);
         this.respondida.set(false);
         this.respostaSelecionada.set(null);
+        this.evolucao.set(null);
+        this.inicioEm = Date.now();
       },
       error: () => {
         this.gerando.set(false);
@@ -105,6 +115,8 @@ export class Quiz implements OnInit {
         this.terminou.set(false);
         this.respondida.set(false);
         this.respostaSelecionada.set(null);
+        this.evolucao.set(null);
+        this.inicioEm = Date.now();
       },
       error: () => {
         this.gerando.set(false);
@@ -124,6 +136,7 @@ export class Quiz implements OnInit {
   proxima(): void {
     if (this.indice() + 1 >= this.questoes().length) {
       this.terminou.set(true);
+      this.registrarResultado();
       return;
     }
     this.indice.update(i => i + 1);
@@ -134,6 +147,23 @@ export class Quiz implements OnInit {
   refazer(): void {
     this.questoes.set([]);
     this.terminou.set(false);
+    this.evolucao.set(null);
     this.materiaEscolhida.set(null);
+  }
+
+  /** Manda o resultado da rodada pro backend, para entrar no histórico de evolução — se isso
+   *  falhar (rede, sessão expirada), o aluno já viu o resultado na tela, então não vale a pena
+   *  incomodar com um erro por algo que é só um registro em segundo plano. */
+  private registrarResultado(): void {
+    const materia = this.materiaEscolhida();
+    if (!materia) return;
+    const duracaoSegundos = Math.max(0, Math.round((Date.now() - this.inicioEm) / 1000));
+    const origem = this.doBanco() ? 'BANCO' : 'IA';
+
+    this.revisao.registrarResultadoQuiz(materia.id, this.questoes().length, this.acertos(), duracaoSegundos, origem)
+      .subscribe({
+        next: evolucao => this.evolucao.set(evolucao),
+        error: () => this.evolucao.set(null),
+      });
   }
 }
