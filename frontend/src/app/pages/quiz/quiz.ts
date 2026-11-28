@@ -16,8 +16,10 @@ import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { EvolucaoQuiz, QuestaoQuiz, RevisaoService } from '../../services/revisao.service';
+import { EvolucaoQuiz, OrigemQuiz, QuestaoQuiz, RevisaoService } from '../../services/revisao.service';
 import { EstudosService, Materia } from '../../services/estudos.service';
+import { ProvasService, urlDaImagem } from '../../services/provas.service';
+import { NOME_AREA, areaDaMateria } from '../../core/areas';
 import { Icone } from '../../shared/icone';
 
 @Component({
@@ -31,8 +33,10 @@ import { Icone } from '../../shared/icone';
 export class Quiz implements OnInit {
   private revisao = inject(RevisaoService);
   private estudos = inject(EstudosService);
+  private provas = inject(ProvasService);
 
   readonly letras = ['A', 'B', 'C', 'D', 'E'];
+  readonly imagem = urlDaImagem;
 
   materias = signal<Materia[]>([]);
   questoes = signal<QuestaoQuiz[]>([]);
@@ -47,8 +51,18 @@ export class Quiz implements OnInit {
 
   materiaEscolhida = signal<Materia | null>(null);
 
-  /** true = este lote veio do banco curado (sem IA), não foi gerado agora. */
-  doBanco = signal(false);
+  /** De onde veio o lote atual: IA (gerado agora), BANCO (curado pela equipe) ou ENEM (provas reais). */
+  origem = signal<OrigemQuiz>('IA');
+  doBanco = computed(() => this.origem() === 'BANCO');
+  /** Página original aberta na questão atual (questões do ENEM com gráfico/figura). */
+  paginaAberta = signal(false);
+
+  /** Área do ENEM da matéria escolhida (pelo nome) — sem área, não há questões do ENEM para ela. */
+  areaEscolhida = computed(() => areaDaMateria(this.materiaEscolhida()?.nome));
+  nomeAreaEscolhida = computed(() => {
+    const area = this.areaEscolhida();
+    return area ? NOME_AREA[area] : '';
+  });
 
   /** Quando o quiz atual começou — cronômetro simples para medir o tempo gasto na rodada
    *  (ver RevisaoService.registrarTentativaQuiz): acertar rápido e acertar devagar não são o
@@ -76,16 +90,8 @@ export class Quiz implements OnInit {
 
     this.revisao.gerarQuiz(materia.id).subscribe({
       next: resultado => {
-        this.doBanco.set(resultado.doBanco);
-        this.questoes.set(resultado.itens);
         this.gerando.set(false);
-        this.indice.set(0);
-        this.acertos.set(0);
-        this.terminou.set(false);
-        this.respondida.set(false);
-        this.respostaSelecionada.set(null);
-        this.evolucao.set(null);
-        this.inicioEm = Date.now();
+        this.comecarRodada(resultado.itens, resultado.doBanco ? 'BANCO' : 'IA');
       },
       error: () => {
         this.gerando.set(false);
@@ -108,21 +114,54 @@ export class Quiz implements OnInit {
           this.erro.set(`Ainda não há banco de questões pronto para "${materia.nome}". Tente gerar com a IA.`);
           return;
         }
-        this.doBanco.set(true);
-        this.questoes.set(questoes);
-        this.indice.set(0);
-        this.acertos.set(0);
-        this.terminou.set(false);
-        this.respondida.set(false);
-        this.respostaSelecionada.set(null);
-        this.evolucao.set(null);
-        this.inicioEm = Date.now();
+        this.comecarRodada(questoes, 'BANCO');
       },
       error: () => {
         this.gerando.set(false);
         this.erro.set('Não foi possível carregar o banco de questões agora.');
       },
     });
+  }
+
+  /**
+   * Questões REAIS do ENEM (provas enviadas em Provas, com gabarito oficial) da área da
+   * matéria — de preferência já classificadas com essa matéria. Não usa IA.
+   */
+  praticarComEnem(): void {
+    const materia = this.materiaEscolhida();
+    const area = this.areaEscolhida();
+    if (!materia || !area) return;
+    this.gerando.set(true);
+    this.erro.set('');
+
+    this.provas.questoesParaQuiz(area, materia.nome).subscribe({
+      next: questoes => {
+        this.gerando.set(false);
+        if (questoes.length === 0) {
+          this.erro.set(`Ainda não há questões do ENEM com gabarito para ${this.nomeAreaEscolhida()}. `
+            + 'Envie uma prova (com o gabarito) em Provas.');
+          return;
+        }
+        this.comecarRodada(questoes, 'ENEM');
+      },
+      error: () => {
+        this.gerando.set(false);
+        this.erro.set('Não foi possível carregar as questões do ENEM agora.');
+      },
+    });
+  }
+
+  private comecarRodada(questoes: QuestaoQuiz[], origem: OrigemQuiz): void {
+    this.origem.set(origem);
+    this.questoes.set(questoes);
+    this.indice.set(0);
+    this.acertos.set(0);
+    this.terminou.set(false);
+    this.respondida.set(false);
+    this.respostaSelecionada.set(null);
+    this.evolucao.set(null);
+    this.paginaAberta.set(!!questoes[0]?.dependeImagem);
+    this.inicioEm = Date.now();
   }
 
   confirmar(): void {
@@ -142,6 +181,7 @@ export class Quiz implements OnInit {
     this.indice.update(i => i + 1);
     this.respondida.set(false);
     this.respostaSelecionada.set(null);
+    this.paginaAberta.set(!!this.atual()?.dependeImagem);
   }
 
   refazer(): void {
@@ -158,7 +198,7 @@ export class Quiz implements OnInit {
     const materia = this.materiaEscolhida();
     if (!materia) return;
     const duracaoSegundos = Math.max(0, Math.round((Date.now() - this.inicioEm) / 1000));
-    const origem = this.doBanco() ? 'BANCO' : 'IA';
+    const origem = this.origem();
 
     this.revisao.registrarResultadoQuiz(materia.id, this.questoes().length, this.acertos(), duracaoSegundos, origem)
       .subscribe({

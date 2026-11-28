@@ -17,6 +17,9 @@ public interface TentativaQuizRepository extends JpaRepository<TentativaQuizMode
 
     long countByUsuarioId(Long usuarioId);
 
+    /** Todas as tentativas do aluno, mais recente primeiro — métricas da tela de Progresso. */
+    List<TentativaQuizModel> findByUsuarioIdOrderByCriadaEmDesc(Long usuarioId);
+
     @Query("select coalesce(sum(t.totalQuestoes), 0) from TentativaQuizModel t where t.usuario.id = :usuarioId")
     long somaQuestoes(@Param("usuarioId") Long usuarioId);
 

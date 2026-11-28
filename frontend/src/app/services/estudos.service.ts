@@ -83,6 +83,56 @@ export interface Gamificacao {
   quiz: QuizResumo;
 }
 
+// ---------- Métricas reais do Progresso (GET /api/progresso/metricas) ----------
+// Sem dado, o campo vem null e a tela diz "ainda sem dados" — nunca um zero inventado.
+
+export interface MetricasQuiz {
+  rodadas: number;
+  questoesRespondidas: number;
+  percentualMedio: number | null;
+  tendenciaPercentual: number | null;
+  tempoMedioPorRodadaSegundos: number | null;
+  tempoMedioPorQuestaoSegundos: number | null;
+  tempoTotalSegundos: number;
+  ultima: {
+    materia: string; acertos: number; totalQuestoes: number; duracaoSegundos: number;
+    origem: 'IA' | 'BANCO' | 'ENEM'; criadaEm: string;
+  } | null;
+  porMateria: { materia: string; rodadas: number; percentualMedio: number; tempoMedioPorQuestaoSegundos: number }[];
+}
+
+export interface MetricasRedacao {
+  total: number;
+  ultimaNota: number | null;
+  ultimoTema: string | null;
+  ultimaEm: string | null;
+  media: number | null;
+  melhorNota: number | null;
+  /** Última menos a penúltima (null com menos de 2 redações). */
+  variacaoUltima: number | null;
+  /** Até 10, da mais antiga para a mais recente. */
+  ultimasNotas: { nota: number; criadaEm: string }[];
+  mediaPorCompetencia: { numero: number; nome: string; media: number }[];
+  competenciaMaisFraca: number | null;
+}
+
+export interface MetricasSimulados {
+  total: number;
+  ultimo: {
+    id: number; prova: string; acertos: number; validas: number; totalQuestoes: number;
+    duracaoSegundos: number; dentroDoTempo: boolean; entregueEm: string;
+  } | null;
+  percentualMedio: number | null;
+  tempoMedioPorQuestaoSegundos: number | null;
+  porArea: { area: string; acertos: number; validas: number; percentual: number }[];
+}
+
+export interface MetricasProgresso {
+  quiz: MetricasQuiz;
+  redacao: MetricasRedacao;
+  simulados: MetricasSimulados;
+}
+
 export interface Conquista {
   id: string;
   nome: string;
@@ -151,6 +201,11 @@ export class EstudosService {
 
   progresso(): Observable<Progresso> {
     return this.http.get<Progresso>(`${this.api}/progresso`);
+  }
+
+  /** Tempo no quiz, última nota da redação, simulados — números reais, calculados no backend. */
+  metricas(): Observable<MetricasProgresso> {
+    return this.http.get<MetricasProgresso>(`${this.api}/progresso/metricas`);
   }
 
   desempenhoPorMateria(): Observable<DesempenhoMateria[]> {

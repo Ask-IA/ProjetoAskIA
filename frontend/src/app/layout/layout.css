@@ -93,10 +93,11 @@
   font-weight: 600;
 }
 
-/* Praticar tem 3 abas (Quiz IA, Flashcards, Redação): em 360 px, ícone + texto não cabem
-   nas três. Abaixo de 400 px fica só o texto, e o respiro lateral diminui. */
-@media (max-width: 399px) {
-  .abas-grupo a { padding: 8px 6px; gap: 0; min-width: 0; }
+/* Praticar tem 4 abas (Quiz IA, Flashcards, Redação, Provas): abaixo de 480 px ícone + texto
+   não cabem nas quatro. Fica só o texto, com respiro e fonte menores. */
+@media (max-width: 479px) {
+  .abas-grupo { gap: 4px; padding-inline: 12px; }
+  .abas-grupo a { padding: 8px 4px; gap: 0; min-width: 0; font-size: .8125rem; }
   .abas-grupo app-icone { display: none; }
 }
 

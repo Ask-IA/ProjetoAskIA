@@ -40,7 +40,8 @@ import com.aski.IA.repository.UserRepository;
 @Service
 public class RevisaoService {
 
-    private static final List<String> ORIGENS_VALIDAS = List.of("IA", "BANCO");
+    /** ENEM = questões reais de provas enviadas (GET /api/provas/questoes/quiz). */
+    private static final List<String> ORIGENS_VALIDAS = List.of("IA", "BANCO", "ENEM");
 
     private final MateriaService materiaService;
     private final IaService iaService;

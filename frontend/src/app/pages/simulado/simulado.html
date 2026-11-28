@@ -1,0 +1,212 @@
+<!-- src/app/pages/simulado/simulado.html -->
+
+@switch (estado()) {
+
+  @case ('carregando') {
+    <p class="aviso">Abrindo o simulado…</p>
+  }
+
+  @case ('erro') {
+    <h1 class="pagina-titulo">Simulado</h1>
+    <p class="msg-erro-app">{{ erro() }}</p>
+    <a routerLink="/app/provas" class="btn-contorno">Voltar para Provas</a>
+  }
+
+  @case ('resultado') {
+    @if (resultado(); as r) {
+      <h1 class="pagina-titulo">Resultado do simulado</h1>
+      <p class="pagina-sub">{{ r.prova }} · entregue em {{ r.entregueEm | date: "dd/MM/yyyy 'às' HH:mm" }}</p>
+
+      <section class="cartao-app placar">
+        @if (r.validas > 0) {
+          <p class="nota">{{ r.acertos }} <span>de {{ r.validas }} acertos</span></p>
+          <p class="percentual">{{ percentual() }}% de acerto</p>
+        } @else {
+          <p class="nota-sem">Sem correção</p>
+          <p class="percentual">Esta prova ainda não tem gabarito oficial. Quando alguém enviar, os próximos simulados terão correção.</p>
+        }
+        <dl class="numeros">
+          <div><dt>Tempo</dt><dd>{{ tempo(r.duracaoSegundos) }} <small>de {{ tempo(r.limiteSegundos) }}</small></dd></div>
+          <div><dt>Respondidas</dt><dd>{{ r.respondidas }} <small>de {{ r.totalQuestoes }}</small></dd></div>
+          <div>
+            <dt>Ritmo</dt>
+            <dd>{{ tempo(r.totalQuestoes ? r.duracaoSegundos / r.totalQuestoes : 0) }} <small>por questão</small></dd>
+          </div>
+        </dl>
+        @if (!r.dentroDoTempo) {
+          <p class="fora-tempo">Entregue depois do tempo oficial — no ENEM, a prova seria recolhida antes.</p>
+        }
+        <p class="nota-tri">Isto é acerto bruto. A nota do ENEM usa a TRI, que depende de parâmetros que o INEP não divulga
+          junto com a prova — por isso o app não estima a nota TRI.</p>
+      </section>
+
+      @if (r.porArea.length > 0 && r.validas > 0) {
+        <section class="cartao-app">
+          <h2 class="titulo-secao">Acertos por área</h2>
+          @for (a of r.porArea; track a.area) {
+            <div class="linha-area" [class]="classeArea(area(a.area))">
+              <div class="rotulo">
+                <span class="ponto-area"></span>
+                <span>{{ nomeArea[area(a.area)] }}</span>
+                <strong>{{ a.acertos }}/{{ a.validas }}</strong>
+              </div>
+              <div class="trilha"><div class="preenchido" [style.width.%]="percentualArea(a.acertos, a.validas)"></div></div>
+            </div>
+          }
+        </section>
+      }
+
+      <section class="cartao-app revisao">
+        <div class="revisao-topo">
+          <h2 class="titulo-secao">Revisar questões</h2>
+          <div class="filtros" role="group" aria-label="Filtrar questões">
+            <button type="button" [class.ativo]="filtro() === 'todas'" (click)="filtro.set('todas')">Todas</button>
+            <button type="button" [class.ativo]="filtro() === 'erradas'" (click)="filtro.set('erradas')">Erradas</button>
+            <button type="button" [class.ativo]="filtro() === 'brancas'" (click)="filtro.set('brancas')">Em branco</button>
+          </div>
+        </div>
+
+        <ul class="lista-revisao">
+          @for (item of itensFiltrados(); track item.questaoId) {
+            <li>
+              <button type="button" class="item-revisao" (click)="alternarItem(item)" [attr.aria-expanded]="abertaNoResultado() === item.questaoId">
+                <span class="numero-questao">{{ item.numero }}</span>
+                <span class="item-texto">
+                  Sua: <strong>{{ item.resposta ?? '—' }}</strong>
+                  · Gabarito: <strong>{{ item.anulada ? 'anulada' : (item.correta ?? 'sem gabarito') }}</strong>
+                </span>
+                @if (item.acertou === true) {
+                  <span class="selo certo"><app-icone nome="check" [tamanho]="15" /> Acertou</span>
+                } @else if (item.acertou === false) {
+                  <span class="selo errado"><app-icone nome="x" [tamanho]="15" /> {{ item.resposta ? 'Errou' : 'Em branco' }}</span>
+                } @else {
+                  <span class="selo neutro">Não conta</span>
+                }
+              </button>
+
+              @if (abertaNoResultado() === item.questaoId) {
+                <div class="detalhe-revisao">
+                  <p class="enunciado">{{ item.enunciado }}</p>
+                  <ol class="alternativas-revisao">
+                    @for (alt of item.alternativas; track $index) {
+                      <li [class.correta]="letras[$index] === item.correta" [class.sua-errada]="letras[$index] === item.resposta && letras[$index] !== item.correta">
+                        <span class="letra">{{ letras[$index] }}</span>
+                        <span>{{ alt }}</span>
+                        @if (letras[$index] === item.correta) { <small>gabarito</small> }
+                        @else if (letras[$index] === item.resposta) { <small>sua resposta</small> }
+                      </li>
+                    }
+                  </ol>
+                  <a class="link-acao" [href]="imagem(item.imagemUrl)" target="_blank" rel="noopener">Ver a página original da prova</a>
+                </div>
+              }
+            </li>
+          } @empty {
+            <li class="aviso vazio-filtro">Nenhuma questão neste filtro.</li>
+          }
+        </ul>
+      </section>
+
+      <div class="acoes-final">
+        <a routerLink="/app/provas" class="btn-acento">Fazer outro simulado</a>
+        <a routerLink="/app/progresso" class="btn-contorno">Ver meu progresso</a>
+      </div>
+    }
+  }
+
+  @default {
+    <!-- fazendo / entregando -->
+    @if (simulado(); as s) {
+      <header class="barra-simulado" [class.alerta]="alerta()">
+        <div class="barra-info">
+          <strong class="barra-prova">{{ s.prova }}</strong>
+          <small>{{ respondidas() }} de {{ total() }} respondidas</small>
+        </div>
+        <div class="relogio" role="timer" [attr.aria-label]="'Tempo restante: ' + tempo(restante())">
+          <app-icone nome="relogio" [tamanho]="18" />
+          <span>{{ relogioTexto() }}</span>
+        </div>
+        <button type="button" class="btn-acento" (click)="entregar()" [disabled]="estado() === 'entregando'">
+          {{ estado() === 'entregando' ? 'Corrigindo…' : 'Entregar' }}
+        </button>
+      </header>
+
+      @if (erro()) {
+        <p class="msg-erro-app" role="alert">{{ erro() }}</p>
+      }
+      @if (entregaAutomatica() && estado() === 'entregando') {
+        <p class="aviso" role="status">O tempo acabou — entregando o que você marcou.</p>
+      }
+
+      <div class="corpo-simulado">
+        <nav class="mapa" [class.aberto]="mostrarMapa()" aria-label="Mapa de questões">
+          <button type="button" class="alternar-mapa" (click)="mostrarMapa.set(!mostrarMapa())" [attr.aria-expanded]="mostrarMapa()">
+            Mapa de questões · {{ indice() + 1 }}/{{ total() }}
+          </button>
+          <ol class="grade-mapa">
+            @for (q of s.questoes; track q.id; let i = $index) {
+              <li>
+                <button type="button" [class.respondida]="!!respostas()[q.id]" [class.atual]="i === indice()"
+                        (click)="irPara(i)" [attr.aria-label]="'Questão ' + q.numero + (respostas()[q.id] ? ', respondida ' + respostas()[q.id] : ', em branco')"
+                        [attr.aria-current]="i === indice() ? 'step' : null">
+                  {{ q.numero }}
+                </button>
+              </li>
+            }
+          </ol>
+        </nav>
+
+        @if (atual(); as q) {
+          <section class="cartao-app questao" [attr.aria-labelledby]="'enunciado-' + q.id">
+            <div class="questao-topo">
+              <span class="etiqueta-area" [class]="classeArea(q.area)"><span class="ponto-area"></span>{{ nomeArea[q.area] }}</span>
+              <span class="numero-grande">Questão {{ q.numero }}{{ q.lingua ? (q.lingua === 'INGLES' ? ' · Inglês' : ' · Espanhol') : '' }}</span>
+            </div>
+            @if (!q.contaPonto) {
+              <p class="aviso-alerta">Esta questão não vale ponto (anulada ou ainda sem gabarito oficial).</p>
+            }
+
+            <p class="enunciado" [id]="'enunciado-' + q.id">{{ q.enunciado }}</p>
+
+            <button type="button" class="link-acao botao-pagina" (click)="alternarPagina(q)" [attr.aria-expanded]="paginaAtualAberta()">
+              {{ paginaAtualAberta() ? 'Esconder a página original' : 'Ver a página original (gráficos, figuras e tabelas)' }}
+            </button>
+            @if (paginaAtualAberta()) {
+              <figure class="pagina-original">
+                <img [src]="imagem(q.imagemUrl)" [alt]="'Página ' + q.pagina + ' do caderno, onde está a questão ' + q.numero" loading="lazy" />
+                <figcaption>
+                  Página {{ q.pagina }} do caderno — a questão {{ q.numero }} está nela.
+                  <a class="link-acao" [href]="imagem(q.imagemUrl)" target="_blank" rel="noopener">Abrir em tamanho real</a>
+                </figcaption>
+              </figure>
+            }
+
+            <div class="alternativas" role="radiogroup" [attr.aria-labelledby]="'enunciado-' + q.id">
+              @for (alt of q.alternativas; track $index) {
+                <button type="button" class="alternativa" role="radio"
+                        [class.selecionada]="respostaDe(q) === letras[$index]"
+                        [attr.aria-checked]="respostaDe(q) === letras[$index]"
+                        [disabled]="estado() === 'entregando'"
+                        (click)="marcar(q, letras[$index])">
+                  <span class="letra" aria-hidden="true">{{ letras[$index] }}</span>
+                  <span class="texto">{{ alt }}</span>
+                </button>
+              }
+            </div>
+
+            <div class="navegacao">
+              <button type="button" class="btn-contorno" (click)="irPara(indice() - 1)" [disabled]="indice() === 0">Anterior</button>
+              @if (indice() + 1 < total()) {
+                <button type="button" class="btn-acento" (click)="irPara(indice() + 1)">Próxima</button>
+              } @else {
+                <button type="button" class="btn-acento" (click)="entregar()" [disabled]="estado() === 'entregando'">Entregar</button>
+              }
+            </div>
+          </section>
+        }
+      </div>
+
+      <button type="button" class="link-acao desistir" (click)="desistir()">Desistir deste simulado</button>
+    }
+  }
+}

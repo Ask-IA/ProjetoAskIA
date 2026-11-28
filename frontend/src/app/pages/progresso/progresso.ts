@@ -7,10 +7,13 @@
 // Cor de cada barra = cor da ÁREA da matéria (antes: cor da matéria, que
 // reaproveitava vermelho de erro e verde de acerto). E a área vai escrita.
 
+import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { Conquista, DesempenhoMateria, EstudosService } from '../../services/estudos.service';
-import { AREAS, AreaEnem, NOME_CURTO_AREA, areaDaMateria, classeArea } from '../../core/areas';
-import { duracaoPorExtenso } from '../../core/datas';
+import { RouterLink } from '@angular/router';
+import { Conquista, DesempenhoMateria, EstudosService, MetricasProgresso } from '../../services/estudos.service';
+import { AREAS, AreaEnem, NOME_AREA, NOME_CURTO_AREA, areaDaMateria, classeArea } from '../../core/areas';
+import { descreverQuando, duracaoPorExtenso } from '../../core/datas';
+import { tempoPorExtenso } from '../../services/provas.service';
 import { Icone } from '../../shared/icone';
 
 interface LinhaMateria extends DesempenhoMateria {
@@ -21,7 +24,7 @@ interface LinhaMateria extends DesempenhoMateria {
 @Component({
   selector: 'app-progresso',
   standalone: true,
-  imports: [Icone],
+  imports: [Icone, RouterLink, DecimalPipe],
   templateUrl: './progresso.html',
   styleUrl: './progresso.css',
   host: { class: 'pagina' },
@@ -30,6 +33,8 @@ export class Progresso implements OnInit {
   private estudos = inject(EstudosService);
 
   readonly classeArea = classeArea;
+  readonly nomeArea = NOME_AREA as Record<string, string>;
+  readonly tempo = tempoPorExtenso;
 
   ofensiva = signal(0);
   desempenhos = signal<DesempenhoMateria[]>([]);
@@ -42,6 +47,14 @@ export class Progresso implements OnInit {
   xp = signal(0);
   perguntasRespondidas = signal(0);
   conquistas = signal<Conquista[]>([]);
+
+  // Métricas reais (GET /api/progresso/metricas): tempo no quiz, redação, simulados.
+  // Também à parte: se falhar, só estas seções mostram o aviso.
+  metricas = signal<MetricasProgresso | null>(null);
+  erroMetricas = signal(false);
+
+  /** Maior nota do gráfico de redação, para a escala das barras (mínimo 1000 = escala do ENEM). */
+  readonly escalaRedacao = 1000;
 
   /** Matérias com a área, ordenadas na ordem da prova (as da mesma cor ficam juntas). */
   readonly linhas = computed<LinhaMateria[]>(() =>
@@ -62,6 +75,27 @@ export class Progresso implements OnInit {
   ngOnInit(): void {
     this.carregar();
     this.carregarGamificacao();
+    this.carregarMetricas();
+  }
+
+  carregarMetricas(): void {
+    this.erroMetricas.set(false);
+    this.estudos.metricas().subscribe({
+      next: m => this.metricas.set(m),
+      error: () => this.erroMetricas.set(true),
+    });
+  }
+
+  quando(data: string): string {
+    return descreverQuando(new Date(data));
+  }
+
+  areaDe(area: string): AreaEnem {
+    return area as AreaEnem;
+  }
+
+  nomeOrigem(origem: string): string {
+    return origem === 'IA' ? 'gerado pela IA' : origem === 'ENEM' ? 'questões do ENEM' : 'banco de questões';
   }
 
   carregar(): void {

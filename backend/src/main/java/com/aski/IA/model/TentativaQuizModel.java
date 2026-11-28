@@ -51,7 +51,7 @@ public class TentativaQuizModel {
     @Column(name = "duracao_segundos", nullable = false)
     private int duracaoSegundos;
 
-    /** IA | BANCO — mesmo sentido do "doBanco" do ResultadoGeracaoDTO. */
+    /** IA | BANCO | ENEM — IA/BANCO como o "doBanco" do ResultadoGeracaoDTO; ENEM = questões de prova real. */
     @Column(nullable = false, length = 10)
     private String origem;
 

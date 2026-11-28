@@ -31,11 +31,19 @@
         Gerar quiz com IA
       </button>
     </div>
+    <button type="button" class="btn-contorno btn-enem" (click)="praticarComEnem()" [disabled]="!areaEscolhida()">
+      <app-icone nome="prova" [tamanho]="18" /> Questões reais do ENEM
+    </button>
+    @if (materiaEscolhida() && !areaEscolhida()) {
+      <p class="detalhe">Não reconheci a área do ENEM de "{{ materiaEscolhida()?.nome }}", então não há questões reais para ela.</p>
+    } @else if (areaEscolhida()) {
+      <p class="detalhe">Questões de provas enviadas em <a routerLink="/app/provas" class="link-acao">Provas</a>, com gabarito oficial do INEP.</p>
+    }
   </section>
 } @else if (gerando()) {
   <section class="cartao-app gerando" role="status">
     <span class="pontos" aria-hidden="true"><span></span><span></span><span></span></span>
-    <p>A IA está montando seu quiz de <strong>{{ materiaEscolhida()?.nome }}</strong>…</p>
+    <p>Montando seu quiz de <strong>{{ materiaEscolhida()?.nome }}</strong>…</p>
   </section>
 } @else if (terminou()) {
   <section class="cartao-app final">
@@ -75,9 +83,22 @@
   <section class="cartao-app questao">
     <p class="contagem">
       Questão {{ indice() + 1 }} de {{ questoes().length }} · {{ materiaEscolhida()?.nome }}
-      · {{ doBanco() ? 'banco de questões' : 'gerado agora pela IA' }}
+      · @switch (origem()) {
+        @case ('BANCO') { banco de questões }
+        @case ('ENEM') { {{ questao.fonte }} }
+        @default { gerado agora pela IA }
+      }
     </p>
-    <h2 id="enunciado">{{ questao.enunciado }}</h2>
+    <h2 id="enunciado" [class.enunciado-enem]="origem() === 'ENEM'">{{ questao.enunciado }}</h2>
+
+    @if (questao.imagemUrl) {
+      <button type="button" class="link-acao botao-pagina" (click)="paginaAberta.set(!paginaAberta())" [attr.aria-expanded]="paginaAberta()">
+        {{ paginaAberta() ? 'Esconder a página original' : 'Ver a página original da prova (gráficos, figuras e tabelas)' }}
+      </button>
+      @if (paginaAberta()) {
+        <img class="pagina-original" [src]="imagem(questao.imagemUrl)" alt="Página original da prova onde está esta questão" loading="lazy" />
+      }
+    }
 
     <div class="alternativas" role="group" aria-labelledby="enunciado">
       @for (alternativa of questao.alternativas; track $index) {

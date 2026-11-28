@@ -74,3 +74,11 @@
 .evolucao-positiva { color: var(--sucesso); font-weight: 600; }
 .evolucao-negativa { color: var(--erro); font-weight: 600; }
 .acoes-final { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+/* Questões reais do ENEM */
+.btn-enem { width: 100%; margin-top: 10px; }
+.inicio .detalhe { margin: 10px 0 0; color: var(--texto-suave); font-size: .875rem; }
+/* Enunciado do ENEM é longo (texto de apoio): fonte de leitura, não de título */
+.questao h2.enunciado-enem { font-size: 1rem; font-weight: 500; line-height: 1.6; white-space: pre-line; }
+.botao-pagina { display: block; margin: -6px 0 14px; padding: 4px 0; background: none; font-size: .875rem; text-align: left; }
+.pagina-original { display: block; width: 100%; height: auto; margin: 0 0 16px; border: 1px solid var(--linha); border-radius: 10px; background: #fff; }

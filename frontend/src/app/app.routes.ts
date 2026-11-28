@@ -51,6 +51,9 @@ export const routes: Routes = [
       { path: 'flashcards', loadComponent: () => import('./pages/flashcards/flashcards').then(m => m.Flashcards) },
       { path: 'quiz',       loadComponent: () => import('./pages/quiz/quiz').then(m => m.Quiz) },
       { path: 'redacao',    loadComponent: () => import('./pages/redacao/redacao').then(m => m.Redacao) },
+      { path: 'provas',     loadComponent: () => import('./pages/provas/provas').then(m => m.Provas) },
+      // Simulado fica fora das abas de Praticar de propósito: tela de prova, sem distração.
+      { path: 'simulado/:id', loadComponent: () => import('./pages/simulado/simulado').then(m => m.SimuladoPagina) },
       { path: 'progresso',  loadComponent: () => import('./pages/progresso/progresso').then(m => m.Progresso) },
     ],
   },

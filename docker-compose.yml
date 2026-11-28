@@ -11,7 +11,7 @@ services:
       POSTGRES_USER: ${DB_USER:-askia}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-askia123}
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - askia_db_data:/var/lib/postgresql/data
       # Scripts SQL rodados pelo PRÓPRIO Postgres na primeira subida (banco

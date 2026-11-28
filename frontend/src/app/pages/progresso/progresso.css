@@ -56,3 +56,74 @@
   border-color: var(--area-forte);
 }
 .conquista.desbloqueada .icone-conquista { color: var(--area-forte); }
+
+/* ---------- métricas reais (quiz, redação, simulados) ---------- */
+
+.numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 14px; }
+.numeros div { padding: 12px 14px; border-radius: var(--raio-pequeno); background: var(--fundo); }
+.numeros dt { color: var(--texto-suave); font-size: .8125rem; font-weight: 600; }
+.numeros dd { margin: 4px 0 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.numeros-compactos { flex: 1; min-width: 220px; margin: 0; }
+
+/* Tendência: seta + sinal + texto (a cor nunca é a única pista) */
+.tendencia { display: inline-block; margin-left: 4px; color: var(--texto-suave); font-size: .8125rem; font-weight: 600; }
+.tendencia.sobe { color: var(--sucesso); }
+.tendencia.desce { color: var(--erro); }
+
+.linha-ultima { margin: 0 0 14px; font-size: .9rem; line-height: 1.5; }
+.nota-rodape { margin: 10px 0 0; color: var(--texto-suave); font-size: .8125rem; }
+.subtitulo { margin: 18px 0 10px; font-size: .95rem; font-weight: 700; }
+.subtitulo small { color: var(--texto-suave); font-weight: 500; }
+
+.tabela-materias { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.tabela-materias th,
+.tabela-materias td { padding: 8px 6px; border-top: 1px solid var(--linha); text-align: right; }
+.tabela-materias th:first-child { text-align: left; font-weight: 600; }
+.tabela-materias thead th { border-top: 0; color: var(--texto-suave); font-size: .8125rem; font-weight: 600; }
+
+.redacao-topo { display: flex; flex-wrap: wrap; align-items: stretch; gap: 14px; margin-top: 8px; }
+.nota-destaque { display: flex; flex-direction: column; gap: 2px; min-width: 200px; }
+.nota-destaque strong { font-size: 2.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.nota-destaque .tendencia { margin-left: 0; }
+.tema-ultima { color: var(--texto-suave); font-size: .8125rem; }
+
+/* Barras verticais das últimas notas: série única, uma cor; a mais recente mais forte e com rótulo */
+.grafico-notas {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 140px;
+  margin: 0;
+  padding: 0 0 2px;
+  border-bottom: 1px solid var(--linha);
+  list-style: none;
+}
+.grafico-notas li {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 100%;
+  max-width: 48px;
+}
+.barra-nota {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--acento) 45%, var(--trilha));
+  transition: height .5s ease;
+}
+.barra-nota.atual { background: var(--acento); }
+.grafico-notas li:hover .barra-nota { filter: brightness(1.1); }
+.valor-nota { margin-bottom: 4px; font-size: .8125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.preenchido.neutro { background: var(--acento); }
+.selo-fraca {
+  padding: 1px 8px;
+  border: 1px solid var(--erro);
+  border-radius: 999px;
+  color: var(--erro) !important;
+  font-weight: 700;
+}

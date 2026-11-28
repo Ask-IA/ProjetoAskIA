@@ -7,11 +7,17 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.aski.IA.exception.ConflitoException;
 import com.aski.IA.exception.IaIndisponivelException;
 import com.aski.IA.exception.LimiteDiarioExcedidoException;
 import com.aski.IA.exception.RecursoNaoEncontradoException;
 import com.aski.IA.exception.RedacaoJaCorrigidaException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.util.Map;
 
@@ -61,6 +67,43 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RedacaoJaCorrigidaException.class)
     public ResponseEntity<Map<String, String>> handleRedacaoJaCorrigida(RedacaoJaCorrigidaException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", ex.getMessage()));
+    }
+
+    /** Já existe (mesma prova enviada de novo, gabarito já cadastrado...) → 409 */
+    @ExceptionHandler(ConflitoException.class)
+    public ResponseEntity<Map<String, String>> handleConflito(ConflitoException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", ex.getMessage()));
+    }
+
+    /**
+     * Upload maior que spring.servlet.multipart.max-file-size → 413. Sem este handler caía no
+     * handler genérico (500 "Algo deu errado"), e o aluno não saberia que o problema é o tamanho.
+     */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String, String>> handleUploadGrande(MaxUploadSizeExceededException ex) {
+        return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE)
+                .body(Map.of("message", "O arquivo passou do tamanho máximo permitido (40 MB)."));
+    }
+
+    /** Faltou o arquivo ou um campo obrigatório do formulário → 400, com o nome do que faltou. */
+    @ExceptionHandler({MissingServletRequestPartException.class, MissingServletRequestParameterException.class})
+    public ResponseEntity<Map<String, String>> handleFaltandoParte(Exception ex) {
+        String nome = ex instanceof MissingServletRequestPartException p ? p.getRequestPartName()
+                : ((MissingServletRequestParameterException) ex).getParameterName();
+        return ResponseEntity.badRequest().body(Map.of("message", "Campo obrigatório não enviado: " + nome + "."));
+    }
+
+    /** Duas pessoas mexendo na mesma prova ao mesmo tempo (ex.: gabarito durante o processamento) → 409 */
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<Map<String, String>> handleConcorrencia(ObjectOptimisticLockingFailureException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("message", "Essa prova foi atualizada agora mesmo. Recarregue a página e tente de novo."));
+    }
+
+    /** Ex.: /api/provas/abc ou ano=dois-mil → 400, não 500 */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, String>> handleTipoInvalido(MethodArgumentTypeMismatchException ex) {
+        return ResponseEntity.badRequest().body(Map.of("message", "Valor inválido em: " + ex.getName() + "."));
     }
 
     /** Recurso inexistente ou de outro usuário → 404 */

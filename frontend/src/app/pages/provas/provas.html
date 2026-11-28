@@ -1,0 +1,286 @@
+<!-- src/app/pages/provas/provas.html -->
+
+<h1 class="pagina-titulo">Provas do ENEM</h1>
+<p class="pagina-sub">Envie provas reais do ENEM em PDF e faça simulados com tempo. As questões também entram no Quiz.</p>
+
+@if (emAndamento(); as s) {
+  <section class="cartao-app em-andamento" aria-live="polite">
+    <span class="icone-destaque"><app-icone nome="relogio" [tamanho]="22" /></span>
+    <div class="em-andamento-texto">
+      <strong>Simulado em andamento</strong>
+      <small>{{ s.prova }} · {{ restanteDoAndamento(s) }}</small>
+    </div>
+    <a class="btn-acento" [routerLink]="['/app/simulado', s.id]">Continuar</a>
+  </section>
+}
+
+<!-- ===================== ENVIO ===================== -->
+<section class="cartao-app envio">
+  <div class="envio-topo">
+    <div>
+      <h2 class="titulo-secao">Enviar uma prova</h2>
+      <p class="explica">Um PDF por dia de prova, do jeito que o INEP publica. Junto, envie o gabarito do mesmo caderno.</p>
+    </div>
+    <button type="button" class="btn-contorno" (click)="mostrarForm.set(!mostrarForm())" [attr.aria-expanded]="mostrarForm()">
+      <app-icone [nome]="mostrarForm() ? 'x' : 'mais'" [tamanho]="18" />
+      {{ mostrarForm() ? 'Fechar' : 'Enviar prova' }}
+    </button>
+  </div>
+
+  @if (avisoEnvio()) {
+    <p class="aviso-ok" role="status">{{ avisoEnvio() }}</p>
+  }
+
+  @if (mostrarForm()) {
+    <form class="form-envio" (ngSubmit)="enviar()">
+      @if (erroEnvio()) {
+        <p class="msg-erro-app" role="alert">{{ erroEnvio() }}</p>
+      }
+
+      <fieldset class="escolha-dia">
+        <legend>Qual prova?</legend>
+        <label class="opcao-dia" [class.marcada]="dia() === 'HUMANAS'">
+          <input type="radio" name="dia" value="HUMANAS" [checked]="dia() === 'HUMANAS'" (change)="dia.set('HUMANAS')" />
+          <strong>Humanas</strong>
+          <small>1º dia · Linguagens e Ciências Humanas</small>
+        </label>
+        <label class="opcao-dia" [class.marcada]="dia() === 'EXATAS'">
+          <input type="radio" name="dia" value="EXATAS" [checked]="dia() === 'EXATAS'" (change)="dia.set('EXATAS')" />
+          <strong>Exatas</strong>
+          <small>2º dia · Ciências da Natureza e Matemática</small>
+        </label>
+      </fieldset>
+
+      <div class="linha-campos">
+        <div class="campo-app">
+          <label for="prova-ano">Ano</label>
+          <input id="prova-ano" name="ano" type="number" min="2009" [max]="anoAtual" required
+                 [ngModel]="ano()" (ngModelChange)="ano.set($event)" />
+        </div>
+        <div class="campo-app">
+          <label for="prova-caderno">Caderno (opcional)</label>
+          <input id="prova-caderno" name="caderno" type="text" maxlength="60" placeholder="Ex.: Caderno 1 - Azul"
+                 [ngModel]="caderno()" (ngModelChange)="caderno.set($event)" />
+        </div>
+      </div>
+
+      <div class="campo-app">
+        <label for="prova-arquivo">PDF do caderno de questões</label>
+        <input id="prova-arquivo" name="arquivo" type="file" accept="application/pdf,.pdf" required
+               (change)="escolherArquivo($event, 'prova')" />
+        <small class="dica">Até 40 MB. PDF escaneado (só imagem) não funciona: o texto precisa ser selecionável.</small>
+      </div>
+
+      <div class="campo-app">
+        <label for="prova-gabarito">PDF do gabarito oficial (recomendado)</label>
+        <input id="prova-gabarito" name="gabarito" type="file" accept="application/pdf,.pdf"
+               (change)="escolherArquivo($event, 'gabarito')" />
+        <small class="dica">Precisa ser do <strong>mesmo dia e caderno (cor)</strong>. Sem gabarito oficial, as questões
+          ficam disponíveis para leitura, mas não valem ponto nem entram no Quiz.</small>
+      </div>
+
+      <button type="button" class="link-acao botao-link" (click)="colarGabarito.set(!colarGabarito())">
+        {{ colarGabarito() ? 'Não quero colar o gabarito' : 'Prefiro colar o gabarito em texto' }}
+      </button>
+      @if (colarGabarito()) {
+        <div class="campo-app">
+          <label for="prova-gabarito-texto">Gabarito em texto</label>
+          <textarea id="prova-gabarito-texto" name="gabaritoTexto" rows="4"
+                    [placeholder]="dia() === 'HUMANAS' ? '1 B D (Inglês B, Espanhol D)\n2 A C\n...\n6 C\n7 E' : '91 A\n92 C\n93 E\n...'"
+                    [ngModel]="gabaritoTexto()" (ngModelChange)="gabaritoTexto.set($event)"></textarea>
+        </div>
+      }
+
+      <div class="campo-app">
+        <label for="prova-fonte">Fonte (opcional)</label>
+        <input id="prova-fonte" name="fonte" type="text" maxlength="150" placeholder="Ex.: INEP — ENEM 2024, aplicação regular"
+               [ngModel]="fonte()" (ngModelChange)="fonte.set($event)" />
+      </div>
+
+      <button type="submit" class="btn-acento" [disabled]="!podeEnviar()">
+        @if (enviando()) {
+          <span class="pontos" aria-hidden="true"><span></span><span></span><span></span></span> Enviando…
+        } @else {
+          <app-icone nome="enviar" [tamanho]="18" /> Enviar prova
+        }
+      </button>
+    </form>
+  }
+</section>
+
+<!-- ===================== LISTA ===================== -->
+<section class="secao-lista" aria-labelledby="titulo-lista">
+  <h2 id="titulo-lista" class="titulo-secao">Provas disponíveis</h2>
+
+  @if (carregando()) {
+    <p class="aviso">Carregando provas…</p>
+  } @else if (erroLista()) {
+    <p class="msg-erro-app">
+      {{ erroLista() }}
+      <button type="button" class="btn-contorno" (click)="carregar()">Tentar de novo</button>
+    </p>
+  } @else {
+    <ul class="lista-provas">
+      @for (prova of lista(); track prova.id) {
+        <li class="cartao-app prova" [class.com-erro]="prova.status === 'ERRO'">
+          <div class="prova-topo">
+            <div>
+              <h3>{{ descrever(prova) }}</h3>
+              <small class="meta">
+                @if (prova.status === 'PRONTA') {
+                  {{ prova.totalQuestoes }} questões ·
+                  @if (prova.gabaritoOficial) {
+                    gabarito oficial
+                  } @else {
+                    sem gabarito
+                  }
+                  ·
+                }
+                enviada em {{ prova.criadaEm | date: 'dd/MM/yyyy' }}
+              </small>
+            </div>
+            @switch (prova.status) {
+              @case ('PROCESSANDO') { <span class="selo-status processando">Lendo questões</span> }
+              @case ('PRONTA') { <span class="selo-status pronta"><app-icone nome="check" [tamanho]="14" /> Pronta</span> }
+              @case ('ERRO') { <span class="selo-status erro"><app-icone nome="x" [tamanho]="14" /> Erro</span> }
+            }
+          </div>
+
+          @if (prova.status === 'PROCESSANDO') {
+            <p class="processando" role="status">
+              <span class="pontos" aria-hidden="true"><span></span><span></span><span></span></span>
+              Separando as questões do PDF. A página atualiza sozinha.
+            </p>
+          } @else if (prova.mensagemStatus) {
+            <p class="mensagem-status">{{ prova.mensagemStatus }}</p>
+          }
+
+          @if (prova.areas.length > 0) {
+            <ul class="areas-prova">
+              @for (a of prova.areas; track a.area) {
+                <li class="etiqueta-area" [class]="classeArea(a.area)">
+                  <span class="ponto-area"></span>
+                  {{ nomeArea[a.area] }} · {{ a.questoes }}
+                </li>
+              }
+            </ul>
+          }
+
+          @if (erroAcao(); as e) {
+            @if (e.provaId === prova.id) {
+              <p class="msg-erro-app" role="alert">{{ e.mensagem }}</p>
+            }
+          }
+
+          <div class="acoes-prova">
+            @if (prova.status === 'PRONTA') {
+              <button type="button" class="btn-acento" (click)="abrirSimulado(prova)" [attr.aria-expanded]="simuladoAberto() === prova.id">
+                <app-icone nome="relogio" [tamanho]="18" /> Fazer simulado
+              </button>
+            }
+            @if (prova.status !== 'ERRO' && (!prova.gabaritoOficial || prova.enviadaPorMim)) {
+              <button type="button" class="btn-contorno" (click)="abrirGabarito(prova)" [attr.aria-expanded]="gabaritoAberto() === prova.id">
+                {{ prova.gabaritoOficial ? 'Trocar gabarito' : 'Enviar gabarito' }}
+              </button>
+            }
+            @if (prova.enviadaPorMim && prova.status === 'ERRO') {
+              <button type="button" class="btn-icone" (click)="excluir(prova)" aria-label="Excluir prova">
+                <app-icone nome="lixeira" />
+              </button>
+            }
+          </div>
+
+          @if (simuladoAberto() === prova.id) {
+            <div class="painel-acao">
+              <fieldset class="escolha-escopo">
+                <legend>O que você quer fazer?</legend>
+                <label class="opcao-escopo" [class.marcada]="config().escopo === 'DIA'">
+                  <input type="radio" [name]="'escopo-' + prova.id" [checked]="config().escopo === 'DIA'" (change)="mudarEscopo('DIA')" />
+                  <span>Prova inteira</span>
+                  <small>{{ duracaoPrevista(prova, 'DIA') }} · tempo oficial</small>
+                </label>
+                @for (a of prova.areas; track a.area) {
+                  <label class="opcao-escopo" [class.marcada]="config().escopo === a.area">
+                    <input type="radio" [name]="'escopo-' + prova.id" [checked]="config().escopo === a.area" (change)="mudarEscopo(a.area)" />
+                    <span>Só {{ nomeArea[a.area] }}</span>
+                    <small>{{ duracaoPrevista(prova, a.area) }}</small>
+                  </label>
+                }
+              </fieldset>
+
+              @if (temLinguaEstrangeira(prova)) {
+                <div class="campo-app campo-lingua">
+                  <label [for]="'lingua-' + prova.id">Língua estrangeira</label>
+                  <select [id]="'lingua-' + prova.id" [ngModel]="config().lingua" (ngModelChange)="mudarLingua($event)">
+                    <option value="INGLES">Inglês</option>
+                    <option value="ESPANHOL">Espanhol</option>
+                  </select>
+                </div>
+              }
+
+              @if (!prova.gabaritoOficial) {
+                <p class="aviso-alerta">Esta prova ainda não tem gabarito oficial: você pode fazer o simulado, mas sem correção.</p>
+              }
+
+              <button type="button" class="btn-acento" (click)="iniciar(prova)" [disabled]="iniciando()">
+                {{ iniciando() ? 'Preparando…' : 'Começar agora' }}
+              </button>
+              <small class="dica">O tempo começa a contar ao clicar e é medido no servidor — fechar a página não pausa.</small>
+            </div>
+          }
+
+          @if (gabaritoAberto() === prova.id) {
+            <div class="painel-acao">
+              <div class="campo-app">
+                <label [for]="'gab-pdf-' + prova.id">PDF do gabarito oficial ({{ prova.dia === 'HUMANAS' ? '1º' : '2º' }} dia{{ prova.caderno ? ', ' + prova.caderno : '' }})</label>
+                <input [id]="'gab-pdf-' + prova.id" type="file" accept="application/pdf,.pdf" (change)="escolherArquivo($event, 'novoGabarito')" />
+              </div>
+              <div class="campo-app">
+                <label [for]="'gab-txt-' + prova.id">Ou cole o gabarito</label>
+                <textarea [id]="'gab-txt-' + prova.id" rows="3" [placeholder]="prova.dia === 'HUMANAS' ? '1 B D\n2 A C\n6 C ...' : '91 A\n92 C ...'"
+                          [ngModel]="novoGabaritoTexto()" (ngModelChange)="novoGabaritoTexto.set($event)"></textarea>
+              </div>
+              <button type="button" class="btn-acento" (click)="enviarGabarito(prova)" [disabled]="enviandoGabarito()">
+                {{ enviandoGabarito() ? 'Conferindo…' : 'Enviar gabarito' }}
+              </button>
+            </div>
+          }
+        </li>
+      } @empty {
+        <li class="cartao-app vazio">
+          <p>Nenhuma prova enviada ainda. Baixe o caderno e o gabarito no site do INEP e envie aqui — a prova fica
+            disponível para todos os alunos.</p>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<!-- ===================== HISTÓRICO ===================== -->
+@if (historico().length > 0) {
+  <section class="cartao-app historico" aria-labelledby="titulo-historico">
+    <h2 id="titulo-historico" class="titulo-secao">Seus simulados</h2>
+    <ul class="lista-historico">
+      @for (h of historico(); track h.id) {
+        <li>
+          <a [routerLink]="['/app/simulado', h.id]" class="item-historico">
+            <span class="historico-prova">{{ h.prova }}</span>
+            <span class="historico-nota">
+              @if (h.validas > 0) {
+                <strong>{{ h.acertos }}/{{ h.validas }}</strong> · {{ percentual(h.acertos, h.validas) }}%
+              } @else {
+                sem correção
+              }
+            </span>
+            <span class="historico-meta">
+              {{ tempo(h.duracaoSegundos) }}
+              @if (h.duracaoSegundos > h.limiteSegundos) { <span class="fora-tempo">· fora do tempo</span> }
+              · {{ h.entregueEm | date: 'dd/MM' }}
+            </span>
+            <app-icone nome="seta-direita" [tamanho]="18" />
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}

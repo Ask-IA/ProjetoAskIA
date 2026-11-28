@@ -27,7 +27,16 @@ export interface QuestaoQuiz {
   correta: number; // índice da alternativa correta
   /** Uma linha dizendo POR QUE a certa é a certa. */
   explicacao?: string;
+  /** Só nas questões reais do ENEM: de onde veio ("ENEM 2023 · questão 57"). */
+  fonte?: string;
+  /** Só nas questões reais do ENEM: caminho da página original do PDF (ver urlDaImagem). */
+  imagemUrl?: string;
+  /** A questão cita gráfico, figura ou tabela que o texto não traz: mostrar a página. */
+  dependeImagem?: boolean;
 }
+
+/** De onde veio a rodada do quiz: gerada pela IA, banco curado, ou questões reais do ENEM. */
+export type OrigemQuiz = 'IA' | 'BANCO' | 'ENEM';
 
 interface FlashcardApi {
   materia: string;
@@ -53,7 +62,7 @@ export interface TentativaQuiz {
   totalQuestoes: number;
   acertos: number;
   duracaoSegundos: number;
-  origem: 'IA' | 'BANCO';
+  origem: OrigemQuiz;
   criadaEm: string;
 }
 
@@ -116,7 +125,7 @@ export class RevisaoService {
    * evoluindo, só o placar da última rodada.
    */
   registrarResultadoQuiz(materiaId: number, totalQuestoes: number, acertos: number, duracaoSegundos: number,
-                         origem: 'IA' | 'BANCO'): Observable<EvolucaoQuiz> {
+                         origem: OrigemQuiz): Observable<EvolucaoQuiz> {
     return this.http.post<EvolucaoQuiz>(`${this.api}/${materiaId}/revisao/quiz/resultado`,
       { totalQuestoes, acertos, duracaoSegundos, origem });
   }

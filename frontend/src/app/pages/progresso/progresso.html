@@ -1,7 +1,7 @@
 <!-- src/app/pages/progresso/progresso.html -->
 
 <h1 class="pagina-titulo">Progresso</h1>
-<p class="pagina-sub">Acompanhe sua evolução por matéria e mantenha a sequência de estudos.</p>
+<p class="pagina-sub">Seus números reais: tempo no quiz, notas de redação, simulados e a sequência de estudos.</p>
 
 @if (carregando()) {
   <p class="aviso">Carregando seu progresso…</p>
@@ -35,6 +35,176 @@
       </div>
     </div>
   </div>
+
+
+  <!-- ===== Métricas reais: quiz, redação, simulados (GET /api/progresso/metricas) ===== -->
+  @if (erroMetricas()) {
+    <p class="msg-erro-app">
+      Não foi possível carregar suas métricas de desempenho.
+      <button type="button" class="btn-contorno" (click)="carregarMetricas()">Tentar de novo</button>
+    </p>
+  } @else if (metricas(); as m) {
+
+    <!-- QUIZ -->
+    <section class="cartao-app" aria-labelledby="titulo-quiz">
+      <h2 id="titulo-quiz" class="titulo-secao">Quiz</h2>
+      @if (m.quiz.rodadas === 0) {
+        <p class="explica">Ainda sem dados. Termine uma rodada no <a routerLink="/app/quiz" class="link-acao">Quiz</a> para ver seu tempo e seus acertos aqui.</p>
+      } @else {
+        <p class="explica">Calculado das {{ m.quiz.rodadas }} {{ m.quiz.rodadas === 1 ? 'rodada terminada' : 'rodadas terminadas' }} ({{ m.quiz.questoesRespondidas }} questões).</p>
+        <dl class="numeros">
+          <div>
+            <dt>Tempo médio por questão</dt>
+            <dd>{{ m.quiz.tempoMedioPorQuestaoSegundos !== null ? tempo(m.quiz.tempoMedioPorQuestaoSegundos) : '—' }}</dd>
+          </div>
+          <div>
+            <dt>Tempo médio para terminar</dt>
+            <dd>{{ m.quiz.tempoMedioPorRodadaSegundos !== null ? tempo(m.quiz.tempoMedioPorRodadaSegundos) : '—' }}</dd>
+          </div>
+          <div>
+            <dt>Acerto médio</dt>
+            <dd>
+              {{ m.quiz.percentualMedio | number: '1.0-0' }}%
+              @if (m.quiz.tendenciaPercentual !== null) {
+                @if (m.quiz.tendenciaPercentual > 0) {
+                  <small class="tendencia sobe"><span aria-hidden="true">▲</span> +{{ m.quiz.tendenciaPercentual | number: '1.0-0' }} p.p.</small>
+                } @else if (m.quiz.tendenciaPercentual < 0) {
+                  <small class="tendencia desce"><span aria-hidden="true">▼</span> {{ m.quiz.tendenciaPercentual | number: '1.0-0' }} p.p.</small>
+                } @else {
+                  <small class="tendencia">estável</small>
+                }
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Tempo total no quiz</dt>
+            <dd>{{ tempo(m.quiz.tempoTotalSegundos) }}</dd>
+          </div>
+        </dl>
+        @if (m.quiz.ultima; as u) {
+          <p class="linha-ultima">
+            <strong>Última rodada:</strong> {{ u.materia }} · {{ u.acertos }} de {{ u.totalQuestoes }} em {{ tempo(u.duracaoSegundos) }}
+            · {{ nomeOrigem(u.origem) }} · {{ quando(u.criadaEm) }}
+          </p>
+        }
+        @if (m.quiz.porMateria.length > 1) {
+          <table class="tabela-materias">
+            <caption class="so-leitor">Desempenho no quiz por matéria</caption>
+            <thead><tr><th scope="col">Matéria</th><th scope="col">Rodadas</th><th scope="col">Acerto</th><th scope="col">Tempo/questão</th></tr></thead>
+            <tbody>
+              @for (pm of m.quiz.porMateria; track pm.materia) {
+                <tr>
+                  <th scope="row">{{ pm.materia }}</th>
+                  <td>{{ pm.rodadas }}</td>
+                  <td>{{ pm.percentualMedio | number: '1.0-0' }}%</td>
+                  <td>{{ tempo(pm.tempoMedioPorQuestaoSegundos) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+        @if (m.quiz.tendenciaPercentual === null) {
+          <p class="nota-rodape">A tendência aparece a partir de 6 rodadas (compara as 3 últimas com as 3 anteriores).</p>
+        }
+      }
+    </section>
+
+    <!-- REDAÇÃO -->
+    <section class="cartao-app" aria-labelledby="titulo-redacao">
+      <h2 id="titulo-redacao" class="titulo-secao">Redação</h2>
+      @if (m.redacao.total === 0) {
+        <p class="explica">Ainda sem dados. Corrija uma redação em <a routerLink="/app/redacao" class="link-acao">Redação</a> para ver sua nota aqui.</p>
+      } @else {
+        <div class="redacao-topo">
+          <div class="nota-destaque">
+            <span class="rotulo-secao">Última nota</span>
+            <strong>{{ m.redacao.ultimaNota }}</strong>
+            @if (m.redacao.variacaoUltima !== null) {
+              @if (m.redacao.variacaoUltima > 0) {
+                <small class="tendencia sobe"><span aria-hidden="true">▲</span> +{{ m.redacao.variacaoUltima }} em relação à anterior</small>
+              } @else if (m.redacao.variacaoUltima < 0) {
+                <small class="tendencia desce"><span aria-hidden="true">▼</span> {{ m.redacao.variacaoUltima }} em relação à anterior</small>
+              } @else {
+                <small class="tendencia">igual à anterior</small>
+              }
+            }
+            <small class="tema-ultima">{{ m.redacao.ultimoTema }} · {{ m.redacao.ultimaEm ? quando(m.redacao.ultimaEm) : '' }}</small>
+          </div>
+          <dl class="numeros numeros-compactos">
+            <div><dt>Média</dt><dd>{{ m.redacao.media }}</dd></div>
+            <div><dt>Melhor</dt><dd>{{ m.redacao.melhorNota }}</dd></div>
+            <div><dt>Corrigidas</dt><dd>{{ m.redacao.total }}</dd></div>
+          </dl>
+        </div>
+
+        @if (m.redacao.ultimasNotas.length > 1) {
+          <h3 class="subtitulo">Suas últimas notas</h3>
+          <ol class="grafico-notas" aria-label="Últimas notas de redação, da mais antiga para a mais recente">
+            @for (n of m.redacao.ultimasNotas; track $index; let ultimo = $last) {
+              <li [title]="n.nota + ' · ' + quando(n.criadaEm)">
+                <span class="valor-nota" [class.so-leitor]="!ultimo">{{ n.nota }}</span>
+                <span class="barra-nota" [class.atual]="ultimo" [style.height.%]="(n.nota / escalaRedacao) * 100"></span>
+                <span class="so-leitor">em {{ quando(n.criadaEm) }}</span>
+              </li>
+            }
+          </ol>
+          <p class="nota-rodape">Escala de 0 a 1000. Passe o mouse numa barra para ver a nota.</p>
+        }
+
+        @if (m.redacao.mediaPorCompetencia.length > 0) {
+          <h3 class="subtitulo">Média por competência <small>(0 a 200)</small></h3>
+          @for (c of m.redacao.mediaPorCompetencia; track c.numero) {
+            <div class="linha-materia">
+              <div class="rotulo">
+                <span>C{{ c.numero }} · {{ c.nome }}</span>
+                @if (c.numero === m.redacao.competenciaMaisFraca && m.redacao.mediaPorCompetencia.length > 1) {
+                  <small class="selo-fraca">mais fraca</small>
+                }
+                <strong>{{ c.media }}</strong>
+              </div>
+              <div class="trilha"><div class="preenchido neutro" [style.width.%]="(c.media / 200) * 100"></div></div>
+            </div>
+          }
+        }
+      }
+    </section>
+
+    <!-- SIMULADOS -->
+    <section class="cartao-app" aria-labelledby="titulo-simulados">
+      <h2 id="titulo-simulados" class="titulo-secao">Simulados do ENEM</h2>
+      @if (m.simulados.total === 0) {
+        <p class="explica">Ainda sem dados. Faça um simulado com uma prova real em <a routerLink="/app/provas" class="link-acao">Provas</a>.</p>
+      } @else {
+        @if (m.simulados.ultimo; as u) {
+          <p class="linha-ultima">
+            <strong>Último:</strong>&nbsp;<a [routerLink]="['/app/simulado', u.id]" class="link-acao">{{ u.prova }}</a>
+            · @if (u.validas > 0) { {{ u.acertos }} de {{ u.validas }} acertos } @else { sem correção }
+            · {{ tempo(u.duracaoSegundos) }}{{ u.dentroDoTempo ? '' : ' (fora do tempo)' }} · {{ quando(u.entregueEm) }}
+          </p>
+        }
+        <dl class="numeros">
+          <div><dt>Simulados entregues</dt><dd>{{ m.simulados.total }}</dd></div>
+          <div><dt>Acerto médio</dt><dd>{{ m.simulados.percentualMedio !== null ? (m.simulados.percentualMedio | number: '1.0-0') + '%' : '—' }}</dd></div>
+          <div><dt>Tempo médio por questão</dt><dd>{{ m.simulados.tempoMedioPorQuestaoSegundos !== null ? tempo(m.simulados.tempoMedioPorQuestaoSegundos) : '—' }}</dd></div>
+        </dl>
+        @if (m.simulados.porArea.length > 0) {
+          <h3 class="subtitulo">Acerto por área (todos os simulados)</h3>
+          @for (a of m.simulados.porArea; track a.area) {
+            <div class="linha-materia" [class]="classeArea(areaDe(a.area))">
+              <div class="rotulo">
+                <span class="ponto-area"></span>
+                <span>{{ nomeArea[a.area] }}</span>
+                <small>{{ a.acertos }}/{{ a.validas }}</small>
+                <strong>{{ a.percentual | number: '1.0-0' }}%</strong>
+              </div>
+              <div class="trilha"><div class="preenchido" [style.width.%]="a.percentual"></div></div>
+            </div>
+          }
+        }
+        <p class="nota-rodape">Acerto bruto nas questões com gabarito oficial. Não é a nota TRI do ENEM.</p>
+      }
+    </section>
+  }
 
   @if (conquistas().length > 0) {
     <section class="cartao-app">
