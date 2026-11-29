@@ -1,0 +1,207 @@
+/* src/acessibilidade.css
+ *
+ * Opções do painel "Acessibilidade" (AcessibilidadeService).
+ *
+ * Cada opção é um atributo no <html> (ex.: data-acess-contraste="escuro").
+ * Sem o atributo, nada aqui vale — quem não usa acessibilidade vê o app igual.
+ *
+ * Fica num arquivo separado do styles.css para o padrão visual continuar
+ * legível e para dar para revisar a acessibilidade inteira num lugar só.
+ *
+ * O !important aparece de propósito: estas regras precisam vencer o CSS de
+ * cada tela (inclusive estilos que ainda vão ser escritos), porque é o aluno
+ * que pediu. É o mesmo motivo de os navegadores usarem !important nas
+ * preferências de acessibilidade do usuário.
+ *
+ * As fórmulas matemáticas (KaTeX) ficam de fora do que mexe em fonte e
+ * espaçamento: trocar a fonte ou separar as letras de uma fórmula quebra o
+ * desenho dela.
+ */
+
+/* ================================================================
+   1. TAMANHO DO TEXTO — prova ampliada e superampliada do ENEM
+   O app usa rem em todas as fontes; 1rem acompanha o tamanho do <html>.
+   150% = 24 px = 18 pt (ampliada) · 200% = 32 px = 24 pt (superampliada)
+   ================================================================ */
+
+html[data-acess-tamanho-texto="1"] { font-size: 125%; }
+html[data-acess-tamanho-texto="2"] { font-size: 150%; }
+html[data-acess-tamanho-texto="3"] { font-size: 175%; }
+html[data-acess-tamanho-texto="4"] { font-size: 200%; }
+
+/* Celular: com letra de 24 px, os 5 nomes da barra de baixo (layout.css) não
+   cabem em 390 px e se encavalam. Ali os nomes param em 14 px; os ícones
+   continuam indicando cada destino. */
+html[data-acess-tamanho-texto] .barra-celular a { font-size: min(.72rem, 14px) !important; }
+
+/* ================================================================
+   2. ESPAÇAMENTOS
+   O nível 1 é exatamente o mínimo que o WCAG 2.2 (critério 1.4.12,
+   "Espaçamento de texto") exige que um site aguente sem quebrar:
+   entrelinha 1,5 · letras 0,12 em · palavras 0,16 em.
+   ================================================================ */
+
+html[data-acess-espaco-palavras="1"] body *:not(.katex, .katex *) { word-spacing: .16em !important; }
+html[data-acess-espaco-palavras="2"] body *:not(.katex, .katex *) { word-spacing: .32em !important; }
+html[data-acess-espaco-palavras="3"] body *:not(.katex, .katex *) { word-spacing: .48em !important; }
+
+html[data-acess-espaco-linhas="1"] body *:not(.katex, .katex *) { line-height: 1.5 !important; }
+html[data-acess-espaco-linhas="2"] body *:not(.katex, .katex *) { line-height: 2 !important; }
+html[data-acess-espaco-linhas="3"] body *:not(.katex, .katex *) { line-height: 2.5 !important; }
+
+html[data-acess-espaco-letras="1"] body *:not(.katex, .katex *) { letter-spacing: .12em !important; }
+html[data-acess-espaco-letras="2"] body *:not(.katex, .katex *) { letter-spacing: .18em !important; }
+html[data-acess-espaco-letras="3"] body *:not(.katex, .katex *) { letter-spacing: .24em !important; }
+
+/* ================================================================
+   3. CONTRASTE
+   Como todas as cores do app são variáveis (regra de ouro do styles.css),
+   basta trocar as variáveis. O seletor inclui [data-tema] porque a landing
+   fixa o modo claro em trechos dela com esse atributo — sem isso, esses
+   trechos ignorariam o contraste.
+   ================================================================ */
+
+/* Contraste escuro: fundo preto, texto branco, ação em amarelo (21:1 e 19,6:1) */
+html[data-acess-contraste="escuro"],
+html[data-acess-contraste="escuro"] [data-tema] {
+  color-scheme: dark;
+  --fundo: #000000; --cartao: #000000; --elevado: #000000;
+  --linha: #FFFFFF; --trilha: #4D4D4D; --borda-campo: #FFFFFF;
+  --texto: #FFFFFF; --texto-suave: #FFFFFF; --rotulo: #FFFFFF; --texto-menu: #FFFFFF;
+  --sidebar-de: #000000; --sidebar-para: #000000; --menu-borda: #FFFFFF;
+  --menu-ativo-fundo: #FFFF00; --menu-ativo-texto: #000000;
+  --logo-fundo: #000000; --logo-tinta: #FFFFFF;
+  --acento: #FFFF00; --acento-hover: #FFFFFF; --acento-texto: #000000;
+  --acento-suave: #000000; --acento-claro: #FFFF00;
+  --bolha-aluno: #000000; --marca-texto: #FFFF00; --marca-texto-tinta: #000000;
+  --sucesso: #5CFF8D; --sucesso-suave: #000000; --erro: #FF8080; --erro-suave: #000000;
+  --area-linguagens: #FF8AD8; --area-linguagens-suave: #000000; --area-linguagens-forte: #FF8AD8;
+  --area-humanas: #FFD24D;    --area-humanas-suave: #000000;    --area-humanas-forte: #FFD24D;
+  --area-natureza: #4DFFE1;   --area-natureza-suave: #000000;   --area-natureza-forte: #4DFFE1;
+  --area-matematica: #C9B3FF; --area-matematica-suave: #000000; --area-matematica-forte: #C9B3FF;
+  --sobre-forte: #000000;
+  --sombra: none; --sombra-flutuante: 0 0 0 2px #FFFFFF;
+}
+
+/* Contraste claro: fundo branco, texto preto, ação em azul bem escuro */
+html[data-acess-contraste="claro"],
+html[data-acess-contraste="claro"] [data-tema] {
+  color-scheme: light;
+  --fundo: #FFFFFF; --cartao: #FFFFFF; --elevado: #FFFFFF;
+  --linha: #000000; --trilha: #BFBFBF; --borda-campo: #000000;
+  --texto: #000000; --texto-suave: #000000; --rotulo: #000000; --texto-menu: #000000;
+  --sidebar-de: #FFFFFF; --sidebar-para: #FFFFFF; --menu-borda: #000000;
+  --menu-ativo-fundo: #000000; --menu-ativo-texto: #FFFFFF;
+  --logo-fundo: #000000; --logo-tinta: #FFFFFF;
+  --acento: #0000B3; --acento-hover: #000066; --acento-texto: #FFFFFF;
+  --acento-suave: #FFFFFF; --acento-claro: #0000B3;
+  --bolha-aluno: #FFFFFF; --marca-texto: #FFE600; --marca-texto-tinta: #000000;
+  --sucesso: #005C1F; --sucesso-suave: #FFFFFF; --erro: #8F0000; --erro-suave: #FFFFFF;
+  --area-linguagens: #8F0A4F; --area-linguagens-suave: #FFFFFF; --area-linguagens-forte: #8F0A4F;
+  --area-humanas: #6B3D00;    --area-humanas-suave: #FFFFFF;    --area-humanas-forte: #6B3D00;
+  --area-natureza: #00524A;   --area-natureza-suave: #FFFFFF;   --area-natureza-forte: #00524A;
+  --area-matematica: #4A1A9E; --area-matematica-suave: #FFFFFF; --area-matematica-forte: #4A1A9E;
+  --sobre-forte: #FFFFFF;
+  --sombra: none; --sombra-flutuante: 0 0 0 2px #000000;
+}
+
+/* A landing pinta o fundo de branco fixo (styles.css); no contraste escuro, preto */
+html[data-acess-contraste="escuro"] body { background: #000000; }
+
+/* Com o fundo igual ao cartão, a borda é o que separa um bloco do outro */
+html[data-acess-contraste] :is(input, textarea, select) { border-color: var(--borda-campo) !important; }
+
+/* ================================================================
+   4. SATURAÇÃO E MONOCROMÁTICO
+   filter no <html>: pela especificação, no elemento raiz o filter NÃO muda
+   onde ficam os elementos position: fixed (menu do celular, este painel).
+   As duas opções somam: cada uma preenche a sua metade do filter.
+   ================================================================ */
+
+html[data-acess-saturacao],
+html[data-acess-monocromatico] {
+  filter: var(--acess-filtro-saturacao, saturate(1)) var(--acess-filtro-mono, grayscale(0));
+}
+html[data-acess-saturacao="alta"]  { --acess-filtro-saturacao: saturate(1.8); }
+html[data-acess-saturacao="baixa"] { --acess-filtro-saturacao: saturate(.4); }
+html[data-acess-monocromatico]     { --acess-filtro-mono: grayscale(1); }
+
+/* ================================================================
+   5. POSIÇÃO DO TEXTO
+   Só nos blocos de texto — alinhar botões e cartões quebraria o layout.
+   ================================================================ */
+
+html[data-acess-alinhamento="esquerda"] :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, dd, dt, td, th, figcaption, label) { text-align: left !important; }
+html[data-acess-alinhamento="centro"]   :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, dd, dt, td, th, figcaption, label) { text-align: center !important; }
+html[data-acess-alinhamento="direita"]  :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, dd, dt, td, th, figcaption, label) { text-align: right !important; }
+
+/* ================================================================
+   6. DESTAQUES
+   ================================================================ */
+
+html[data-acess-destacar-links] a[href] {
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+  outline: 2px solid var(--acento) !important;
+  outline-offset: 2px;
+  background: var(--marca-texto) !important;
+  color: var(--marca-texto-tinta) !important;
+}
+
+html[data-acess-destacar-titulos] :is(h1, h2, h3, h4, h5, h6) {
+  outline: 2px dashed var(--acento) !important;
+  outline-offset: 4px;
+  background: var(--acento-suave);
+}
+
+/* ================================================================
+   7. FONTE LEGÍVEL
+   Verdana: desenhada para tela, letras largas e bem diferentes entre si
+   (I, l e 1 não se confundem). Já vem instalada nos computadores e na
+   maioria dos celulares; onde não tiver, cai para a fonte do sistema.
+   ================================================================ */
+
+html[data-acess-fonte-legivel] body *:not(.katex, .katex *) {
+  font-family: Verdana, Tahoma, "Segoe UI", system-ui, sans-serif !important;
+}
+
+/* ================================================================
+   8. CURSOR GRANDE (48 px; campos de texto mantêm o cursor de digitar)
+   ================================================================ */
+
+html[data-acess-cursor-grande],
+html[data-acess-cursor-grande] *:not(input, textarea, [contenteditable="true"]) {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'><path d='M4 2l15 11.5-6.6.9 3.9 7.6-3 1.5-3.9-7.6L4 20z' fill='black' stroke='white' stroke-width='1.3' stroke-linejoin='round'/></svg>") 8 4, auto !important;
+}
+
+/* ================================================================
+   9. PARAR ANIMAÇÕES
+   ================================================================ */
+
+html[data-acess-parar-animacoes] { scroll-behavior: auto !important; }
+html[data-acess-parar-animacoes] *,
+html[data-acess-parar-animacoes] *::before,
+html[data-acess-parar-animacoes] *::after {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition: none !important;
+}
+
+/* ================================================================
+   10. OCULTAR IMAGENS (os ícones continuam: eles dizem para que serve o botão)
+   ================================================================ */
+
+html[data-acess-ocultar-imagens] :is(img, picture, video) {
+  display: none !important;
+}
+
+/* ================================================================
+   11. LEITOR DE TEXTO — contorno no trecho que está sendo lido
+   ================================================================ */
+
+.acess-lendo {
+  outline: 3px solid var(--marca-texto) !important;
+  outline-offset: 3px;
+  background-color: color-mix(in srgb, var(--marca-texto) 35%, transparent) !important;
+}

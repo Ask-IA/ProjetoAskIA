@@ -1,0 +1,152 @@
+<!-- src/app/shared/painel-acessibilidade/painel-acessibilidade.html -->
+
+<button #botao type="button" class="botao-flutuante" (click)="alternarPainel()"
+        [attr.aria-expanded]="aberto()" aria-controls="painel-acessibilidade"
+        title="Acessibilidade">
+  <app-icone nome="acessibilidade" [tamanho]="26" />
+  <span class="so-leitor">
+    Acessibilidade{{ acess.ativas() ? ': ' + acess.ativas() + ' opções ligadas' : '' }}
+  </span>
+  @if (acess.ativas()) {
+    <span class="contador" aria-hidden="true">{{ acess.ativas() }}</span>
+  }
+</button>
+
+<!-- Fica fora da gaveta: dá para parar a leitura com a gaveta fechada -->
+@if (acess.lendo()) {
+  <button type="button" class="parar-leitura" (click)="acess.pararLeitura()">
+    <app-icone nome="x" [tamanho]="16" />
+    Parar leitura
+  </button>
+}
+
+@if (aberto()) {
+  <aside id="painel-acessibilidade" class="painel" role="dialog" aria-labelledby="titulo-acessibilidade">
+    <header class="topo">
+      <h2 #titulo id="titulo-acessibilidade" tabindex="-1">
+        <app-icone nome="acessibilidade" [tamanho]="22" />
+        Acessibilidade
+      </h2>
+      <button type="button" class="btn-fechar" (click)="fechar()" aria-label="Fechar acessibilidade">
+        <app-icone nome="x" [tamanho]="20" />
+      </button>
+    </header>
+
+    <div class="rolagem">
+      <!-- ============ Recursos do atendimento especializado do ENEM ============ -->
+      <section aria-labelledby="titulo-enem">
+        <h3 id="titulo-enem">Como no ENEM</h3>
+        <p class="explicacao">
+          Recursos do atendimento especializado do ENEM, para você estudar do jeito que vai fazer a prova.
+        </p>
+
+        <div class="nivel destaque">
+          <div class="nivel-texto">
+            <span id="rotulo-tamanho" class="nivel-rotulo">Tamanho do texto</span>
+            <small>
+              @switch (config().tamanhoTexto) {
+                @case (2) { Letra 18, como a prova ampliada }
+                @case (4) { Letra 24, como a prova superampliada }
+                @default { {{ nivelTexto().porcento }}% do tamanho normal }
+              }
+            </small>
+          </div>
+          <div class="controles" role="group" aria-labelledby="rotulo-tamanho">
+            <button type="button" (click)="ajustar('tamanhoTexto', -1)"
+                    [disabled]="config().tamanhoTexto === 0" aria-label="Diminuir o texto">−</button>
+            <output aria-live="polite">{{ nivelTexto().nome }}</output>
+            <button type="button" (click)="ajustar('tamanhoTexto', 1)"
+                    [disabled]="config().tamanhoTexto === niveisTexto.length - 1"
+                    aria-label="Aumentar o texto">+</button>
+          </div>
+        </div>
+
+        <button type="button" class="linha-opcao" [class.ligada]="config().leitorTexto"
+                [attr.aria-pressed]="config().leitorTexto" [disabled]="!acess.suportaLeitor"
+                (click)="acess.alternar('leitorTexto')">
+          <span class="linha-texto">
+            <b>Leitor de texto</b>
+            <small>
+              @if (acess.suportaLeitor) {
+                Toque em um texto para ouvir. Como o ledor do ENEM.
+              } @else {
+                Este navegador não tem leitura em voz alta.
+              }
+            </small>
+          </span>
+          <span class="interruptor" aria-hidden="true"><span class="bolinha"></span></span>
+        </button>
+
+        <button type="button" class="linha-opcao" [class.ligada]="config().libras"
+                [attr.aria-pressed]="config().libras" (click)="acess.alternar('libras')">
+          <span class="linha-texto">
+            <b>Libras (VLibras)</b>
+            <small>Tradução para Libras com o avatar do governo federal. Como a videoprova em Libras.</small>
+          </span>
+          <span class="interruptor" aria-hidden="true"><span class="bolinha"></span></span>
+        </button>
+        @if (acess.erroLibras()) {
+          <p class="aviso" role="alert">Não foi possível carregar o VLibras. Confira a internet e tente de novo.</p>
+        }
+      </section>
+
+      <!-- ============ Opções principais (modelo das provas digitais) ============ -->
+      <section aria-labelledby="titulo-opcoes">
+        <h3 id="titulo-opcoes">Opções principais</h3>
+        <div class="grade">
+          @for (opcao of opcoes; track opcao.opcao) {
+            <button type="button" class="cartao-opcao" [class.ligada]="ligado(opcao.opcao)"
+                    [attr.aria-pressed]="ligado(opcao.opcao)" (click)="tocar(opcao)">
+              <b>{{ opcao.rotulo }}</b>
+              <small>{{ estado(opcao) }}</small>
+              @if (bolinhas(opcao).length) {
+                <span class="bolinhas" aria-hidden="true">
+                  @for (b of bolinhas(opcao); track $index) {
+                    <span [class.acesa]="b.acesa"></span>
+                  }
+                </span>
+              }
+            </button>
+          }
+        </div>
+      </section>
+
+      <!-- ============ Espaçamento ============ -->
+      <section aria-labelledby="titulo-espacamento">
+        <h3 id="titulo-espacamento">Espaçamento</h3>
+        @for (item of espacamentos; track item.opcao) {
+          <div class="nivel">
+            <span [id]="'rotulo-' + item.opcao" class="nivel-rotulo">{{ item.rotulo }}</span>
+            <div class="controles" role="group" [attr.aria-labelledby]="'rotulo-' + item.opcao">
+              <button type="button" (click)="ajustar(item.opcao, -1)"
+                      [disabled]="valorNivel(item.opcao) === 0"
+                      [attr.aria-label]="'Diminuir ' + item.rotulo.toLowerCase()">−</button>
+              <output aria-live="polite">{{ nomeEspaco(valorNivel(item.opcao)) }}</output>
+              <button type="button" (click)="ajustar(item.opcao, 1)"
+                      [disabled]="valorNivel(item.opcao) === maximoEspaco"
+                      [attr.aria-label]="'Aumentar ' + item.rotulo.toLowerCase()">+</button>
+            </div>
+          </div>
+        }
+      </section>
+    </div>
+
+    <footer class="rodape">
+      <button type="button" class="btn-restaurar" (click)="acess.restaurarPadrao()"
+              [disabled]="!acess.ativas()">
+        Restaurar padrão
+      </button>
+    </footer>
+  </aside>
+}
+
+<!-- Auxílio de leitura: a posição vem da variável --acess-y (ver o .ts) -->
+@switch (config().auxilioLeitura) {
+  @case ('mascara') {
+    <div class="mascara mascara-cima" aria-hidden="true"></div>
+    <div class="mascara mascara-baixo" aria-hidden="true"></div>
+  }
+  @case ('guia') {
+    <div class="guia" aria-hidden="true"></div>
+  }
+}

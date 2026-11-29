@@ -27,7 +27,8 @@
             ],
             "styles": [
               "node_modules/katex/dist/katex.min.css",
-              "src/styles.css"
+              "src/styles.css",
+              "src/acessibilidade.css"
             ],
             "security": {
               "allowedHosts": [

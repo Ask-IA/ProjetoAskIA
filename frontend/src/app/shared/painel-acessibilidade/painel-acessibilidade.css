@@ -1,0 +1,316 @@
+/* src/app/shared/painel-acessibilidade/painel-acessibilidade.css
+ *
+ * Tamanhos da gaveta em rem: com a letra ampliada, o próprio painel também
+ * cresce (quem precisa de letra grande precisa conseguir ler as opções).
+ * O botão flutuante fica em px para não cobrir a tela na letra superampliada.
+ */
+
+/* ---------- botão fixo na borda direita ----------
+   Fica a 28% da altura, e não no meio: no meio fica o botão do VLibras. */
+.botao-flutuante {
+  position: fixed;
+  z-index: 1000;
+  right: 0;
+  top: 28%;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px 0 0 12px;
+  background: var(--acento);
+  color: var(--acento-texto);
+  box-shadow: var(--sombra-flutuante);
+}
+.botao-flutuante:hover { background: var(--acento-hover); }
+
+.contador {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 2px solid var(--acento);
+  background: var(--cartao);
+  color: var(--texto);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+.parar-leitura {
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: .55rem 1rem;
+  border-radius: 999px;
+  background: var(--texto);
+  color: var(--cartao);
+  font-weight: 600;
+  box-shadow: var(--sombra-flutuante);
+}
+
+/* ---------- gaveta ---------- */
+.painel {
+  position: fixed;
+  z-index: 1001;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(24rem, 100vw);
+  background: var(--fundo);
+  color: var(--texto);
+  border-left: 1px solid var(--linha);
+  box-shadow: var(--sombra-flutuante);
+  animation: entrar .18s ease-out;
+}
+@keyframes entrar {
+  from { transform: translateX(24px); opacity: 0; }
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .875rem 1rem;
+  background: var(--cartao);
+  border-bottom: 1px solid var(--linha);
+}
+.topo h2 {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.topo h2:focus { outline: none; }
+.topo h2:focus-visible { outline: 2px solid var(--acento-claro); }
+
+.btn-fechar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--raio-pequeno);
+  color: var(--texto-suave);
+}
+.btn-fechar:hover { background: var(--acento-suave); color: var(--texto); }
+
+.rolagem {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+section { display: flex; flex-direction: column; gap: .5rem; }
+
+h3 {
+  font-size: .8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--texto-suave);
+}
+
+.explicacao {
+  font-size: .875rem;
+  color: var(--texto-suave);
+}
+
+/* ---------- tamanho do texto e espaçamentos (− valor +) ---------- */
+.nivel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .625rem .75rem;
+  border-radius: var(--raio-pequeno);
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+}
+.nivel.destaque { border-color: var(--acento); }
+.nivel-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nivel-rotulo { font-size: .9375rem; font-weight: 600; }
+.nivel small { font-size: .8125rem; color: var(--texto-suave); }
+
+.controles {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  flex-shrink: 0;
+}
+.controles button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--raio-pequeno);
+  border: 1.5px solid var(--borda-campo);
+  background: var(--cartao);
+  color: var(--texto);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.controles button:not(:disabled):hover { border-color: var(--acento); color: var(--acento); }
+.controles button:disabled { opacity: .4; }
+.controles output {
+  min-width: 6.5rem;
+  text-align: center;
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+/* ---------- linhas liga/desliga (leitor e Libras) ---------- */
+.linha-opcao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  width: 100%;
+  padding: .75rem;
+  text-align: left;
+  border-radius: var(--raio-pequeno);
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  color: var(--texto);
+}
+.linha-opcao:disabled { opacity: .6; }
+.linha-texto { display: flex; flex-direction: column; gap: 2px; }
+.linha-texto b { font-size: .9375rem; }
+.linha-texto small { font-size: .8125rem; color: var(--texto-suave); }
+
+.interruptor {
+  display: flex;
+  align-items: center;
+  width: 40px;
+  height: 24px;
+  padding: 2px;
+  border: 1.5px solid var(--borda-campo);
+  border-radius: 999px;
+  background: var(--cartao);
+  flex-shrink: 0;
+}
+.bolinha {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--borda-campo);
+}
+/* Ligado: o estado aparece pela posição da bolinha, não só pela cor */
+.ligada .interruptor {
+  justify-content: flex-end;
+  border-color: var(--acento);
+  background: var(--acento);
+}
+.ligada .bolinha { background: var(--acento-texto); }
+
+.aviso {
+  padding: .5rem .75rem;
+  border-radius: var(--raio-pequeno);
+  background: var(--erro-suave);
+  color: var(--erro);
+  font-size: .875rem;
+}
+
+/* ---------- grade de opções ---------- */
+.grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+.cartao-opcao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 4.75rem;
+  padding: .625rem .5rem;
+  border-radius: var(--raio-pequeno);
+  background: var(--cartao);
+  border: 1.5px solid var(--linha);
+  color: var(--texto);
+  text-align: center;
+}
+.cartao-opcao b { font-size: .875rem; font-weight: 600; }
+.cartao-opcao small { font-size: .75rem; color: var(--texto-suave); }
+.cartao-opcao:hover { border-color: var(--acento); }
+
+/* Ligada: borda grossa + estado escrito (não depende só da cor) */
+.cartao-opcao.ligada {
+  border: 2.5px solid var(--acento);
+  background: var(--acento-suave);
+}
+.cartao-opcao.ligada small { color: var(--texto); font-weight: 700; }
+
+.bolinhas { display: flex; gap: 4px; margin-top: 4px; }
+.bolinhas span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--acento);
+}
+.bolinhas span.acesa { background: var(--acento); }
+
+/* ---------- rodapé ---------- */
+.rodape {
+  padding: .75rem 1rem;
+  background: var(--cartao);
+  border-top: 1px solid var(--linha);
+}
+.btn-restaurar {
+  width: 100%;
+  padding: .7rem 1rem;
+  border-radius: var(--raio-pequeno);
+  border: 1.5px solid var(--borda-campo);
+  color: var(--texto);
+  font-weight: 600;
+}
+.btn-restaurar:not(:disabled):hover { border-color: var(--acento); color: var(--acento); }
+.btn-restaurar:disabled { opacity: .45; }
+
+/* ---------- auxílio de leitura ----------
+   Máscara: escurece tudo, menos uma faixa em volta do ponteiro.
+   Guia: uma régua horizontal que acompanha o ponteiro, como a régua de papel
+   que muita gente usa para não pular linha. */
+.mascara {
+  position: fixed;
+  z-index: 999;
+  left: 0;
+  right: 0;
+  background: rgba(0, 0, 0, .65);
+  pointer-events: none;
+}
+.mascara-cima { top: 0; height: max(0px, calc(var(--acess-y, 50vh) - 2.5rem)); }
+.mascara-baixo { bottom: 0; top: calc(var(--acess-y, 50vh) + 2.5rem); }
+
+.guia {
+  position: fixed;
+  z-index: 999;
+  left: 0;
+  right: 0;
+  top: calc(var(--acess-y, 50vh) + .9rem);
+  height: 6px;
+  background: var(--acento);
+  box-shadow: 0 0 0 2px var(--cartao);
+  pointer-events: none;
+}
+
+/* Celular: a gaveta ocupa a tela toda */
+@media (max-width: 480px) {
+  .painel { width: 100vw; border-left: 0; }
+}

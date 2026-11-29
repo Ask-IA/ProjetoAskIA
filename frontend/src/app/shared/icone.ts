@@ -18,7 +18,7 @@ export type NomeIcone =
   | 'materias' | 'cronograma' | 'progresso' | 'lua' | 'sair' | 'mais'
   | 'historico' | 'ampulheta' | 'enviar' | 'fogo' | 'relogio' | 'seta-direita'
   | 'check' | 'x' | 'lixeira' | 'menu' | 'brilho' | 'logo' | 'olho'
-  | 'olho-riscado' | 'presente' | 'capelo' | 'redacao' | 'prova';
+  | 'olho-riscado' | 'presente' | 'capelo' | 'redacao' | 'prova' | 'acessibilidade';
 
 /** Traço mais grosso nos ícones pequenos de ação, mais fino na marca. */
 const ESPESSURA: Partial<Record<NomeIcone, number>> = {
@@ -70,6 +70,10 @@ const ESPESSURA: Partial<Record<NomeIcone, number>> = {
         }
         @case ('progresso') {
           <path d="M5 20v-6M10 20V9M15 20v-4M20 20V5" />
+        }
+        @case ('acessibilidade') {
+          <circle cx="12" cy="12" r="9.5" /><circle cx="12" cy="7" r="1.4" />
+          <path d="M7.2 9.8l4.8 1.1 4.8-1.1M12 10.9v3.4M12 14.3l-2.4 4.2M12 14.3l2.4 4.2" />
         }
         @case ('lua') {
           <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
