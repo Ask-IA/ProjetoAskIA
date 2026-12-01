@@ -28,7 +28,13 @@ const INTERVALO_DE_CONSULTA_MS = 4000;
 interface ConfigSimulado {
   escopo: EscopoSimulado;
   lingua: Lingua;
+  /** Tempo adicional do atendimento especializado do ENEM. */
+  tempoAdicional: boolean;
 }
+
+/** Mesma regra do backend (EstruturaEnem): 60 min no dia inteiro; 40 s por questão numa área. */
+const TEMPO_ADICIONAL_DIA_SEGUNDOS = 60 * 60;
+const TEMPO_ADICIONAL_POR_QUESTAO_SEGUNDOS = TEMPO_ADICIONAL_DIA_SEGUNDOS / 90;
 
 @Component({
   selector: 'app-provas',
@@ -74,7 +80,7 @@ export class Provas implements OnInit {
   // ---------- ações por prova ----------
   /** Prova com o painel "Fazer simulado" aberto, e a configuração escolhida nele. */
   simuladoAberto = signal<number | null>(null);
-  config = signal<ConfigSimulado>({ escopo: 'DIA', lingua: 'INGLES' });
+  config = signal<ConfigSimulado>({ escopo: 'DIA', lingua: 'INGLES', tempoAdicional: false });
   iniciando = signal(false);
   erroAcao = signal<{ provaId: number; mensagem: string } | null>(null);
 
@@ -197,7 +203,8 @@ export class Provas implements OnInit {
     this.erroAcao.set(null);
     this.gabaritoAberto.set(null);
     this.simuladoAberto.set(this.simuladoAberto() === prova.id ? null : prova.id);
-    this.config.set({ escopo: 'DIA', lingua: 'INGLES' });
+    // O tempo adicional é do aluno, não da prova: fica marcado ao trocar de prova.
+    this.config.update(c => ({ escopo: 'DIA', lingua: 'INGLES', tempoAdicional: c.tempoAdicional }));
   }
 
   mudarEscopo(escopo: EscopoSimulado): void {
@@ -206,6 +213,10 @@ export class Provas implements OnInit {
 
   mudarLingua(lingua: Lingua): void {
     this.config.update(c => ({ ...c, lingua }));
+  }
+
+  mudarTempoAdicional(tempoAdicional: boolean): void {
+    this.config.update(c => ({ ...c, tempoAdicional }));
   }
 
   /** A escolha de língua só aparece quando o simulado inclui as questões de Inglês/Espanhol. */
@@ -223,22 +234,34 @@ export class Provas implements OnInit {
         : (prova.dia === 'HUMANAS' ? 270 : 330);
       return tempoPorExtenso(minutos * 60);
     }
-    const area = prova.areas.find(a => a.area === escopo);
-    if (!area) return '';
+    const questoes = this.questoesDaArea(prova, escopo);
+    return questoes === null ? '' : tempoPorExtenso(questoes * 180);
+  }
+
+  /** Quanto o tempo adicional acrescenta no escopo escolhido (ex.: "30 min"). */
+  acrescimoTempoAdicional(prova: Prova, escopo: EscopoSimulado): string {
+    if (escopo === 'DIA') return tempoPorExtenso(TEMPO_ADICIONAL_DIA_SEGUNDOS);
+    const questoes = this.questoesDaArea(prova, escopo);
+    return questoes === null ? '' : tempoPorExtenso(questoes * TEMPO_ADICIONAL_POR_QUESTAO_SEGUNDOS);
+  }
+
+  /** Questões que o aluno faz numa área (null se a prova não tem a área). */
+  private questoesDaArea(prova: Prova, area: EscopoSimulado): number | null {
+    const dados = prova.areas.find(a => a.area === area);
+    if (!dados) return null;
     // Na área de Linguagens o aluno faz só UMA língua estrangeira (5 das 10 questões de língua).
-    const questoes = escopo === 'linguagens' ? Math.max(area.questoes - 5, 0) : area.questoes;
-    return tempoPorExtenso(questoes * 180);
+    return area === 'linguagens' ? Math.max(dados.questoes - 5, 0) : dados.questoes;
   }
 
   iniciar(prova: Prova): void {
     if (this.iniciando()) return;
-    const { escopo, lingua } = this.config();
+    const { escopo, lingua, tempoAdicional } = this.config();
     if (this.emAndamento() && !confirm('Você tem um simulado em andamento. Começar este abandona o outro. Continuar?')) {
       return;
     }
     this.iniciando.set(true);
     this.erroAcao.set(null);
-    this.provas.iniciarSimulado(prova.id, escopo, this.temLinguaEstrangeira(prova) ? lingua : null).subscribe({
+    this.provas.iniciarSimulado(prova.id, escopo, this.temLinguaEstrangeira(prova) ? lingua : null, tempoAdicional).subscribe({
       next: simulado => {
         this.iniciando.set(false);
         this.router.navigate(['/app/simulado', simulado.id]);

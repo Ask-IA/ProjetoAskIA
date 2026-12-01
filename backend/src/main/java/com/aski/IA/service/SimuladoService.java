@@ -36,7 +36,7 @@ import com.aski.IA.service.EstruturaEnem.Dia;
 
 /**
  * Simulado com prova real do ENEM: o dia inteiro (tempo oficial) ou uma área só (3 min por
- * questão).
+ * questão). Quem tem tempo adicional no ENEM pode pedir o acréscimo (EstruturaEnem).
  *
  * Decisões:
  * - O gabarito NUNCA vai para o navegador antes da entrega (QuestaoSimuladoDTO não tem o campo).
@@ -46,6 +46,10 @@ import com.aski.IA.service.EstruturaEnem.Dia;
  *   entra nas métricas).
  * - Entregar depois do tempo é aceito (o aluno não perde o que fez), mas fica registrado como
  *   fora do tempo. Entregar duas vezes devolve a mesma correção (clique duplo, rede instável).
+ * - Tempo adicional NÃO tem coluna própria: o acréscimo entra em `limiteSegundos`, e
+ *   comTempoAdicional() descobre depois comparando com o limite padrão. Uma coluna nova
+ *   exigiria rodar SQL à mão em todo banco que já existe — com ddl-auto=validate, o backend
+ *   nem subiria onde ninguém rodou.
  */
 @Service
 public class SimuladoService {
@@ -101,9 +105,11 @@ public class SimuladoService {
                 .filter(q -> q.getLinguaEstrangeira() == null || q.getLinguaEstrangeira().equals(linguaFinal))
                 .toList();
 
-        int limite = escopo.equals(SimuladoModel.ESCOPO_DIA)
-                ? EstruturaEnem.duracaoOficialSegundos(prova.getAno(), Dia.valueOf(prova.getDia()))
-                : EstruturaEnem.duracaoPorQuestoesSegundos(escolhidas.size());
+        boolean diaInteiro = escopo.equals(SimuladoModel.ESCOPO_DIA);
+        int limite = limitePadrao(diaInteiro, prova, escolhidas.size());
+        if (Boolean.TRUE.equals(dto.tempoAdicional())) {
+            limite += EstruturaEnem.tempoAdicionalSegundos(diaInteiro, escolhidas.size());
+        }
 
         for (SimuladoModel anterior : simuladoRepository.findByUsuarioIdAndStatus(usuarioId, SimuladoModel.EM_ANDAMENTO)) {
             anterior.setStatus(SimuladoModel.ABANDONADO);
@@ -191,7 +197,7 @@ public class SimuladoService {
                 .limit(30)
                 .map(s -> new SimuladoResumoDTO(s.getId(), descrever(s), s.getEscopo(), valor(s.getAcertos()),
                         valor(s.getValidas()), s.getTotalQuestoes(), valor(s.getDuracaoSegundos()), s.getLimiteSegundos(),
-                        s.getEntregueEm()))
+                        comTempoAdicional(s), s.getEntregueEm()))
                 .toList();
     }
 
@@ -202,6 +208,19 @@ public class SimuladoService {
         String base = ProvaService.descrever(s.getProva());
         if (SimuladoModel.ESCOPO_DIA.equals(s.getEscopo())) return base;
         return base + " · " + EstruturaEnem.nomeArea(s.getEscopo());
+    }
+
+    /** Limite sem tempo adicional: o oficial do dia, ou 3 min por questão numa área só. */
+    static int limitePadrao(boolean diaInteiro, ProvaModel prova, int quantidadeQuestoes) {
+        return diaInteiro
+                ? EstruturaEnem.duracaoOficialSegundos(prova.getAno(), Dia.valueOf(prova.getDia()))
+                : EstruturaEnem.duracaoPorQuestoesSegundos(quantidadeQuestoes);
+    }
+
+    /** O simulado foi feito com tempo adicional? (o limite gravado passa do padrão) */
+    static boolean comTempoAdicional(SimuladoModel s) {
+        boolean diaInteiro = SimuladoModel.ESCOPO_DIA.equals(s.getEscopo());
+        return s.getLimiteSegundos() > limitePadrao(diaInteiro, s.getProva(), s.getTotalQuestoes());
     }
 
     /** Acertos e válidas por área, a partir do que ficou gravado na entrega. */
@@ -249,7 +268,8 @@ public class SimuladoService {
                     q.isDependeImagem(), q.valida()));
         }
         return new SimuladoDTO(s.getId(), provaId, descrever(s), s.getEscopo(), s.getLingua(), s.getStatus(),
-                s.getIniciadoEm(), s.getLimiteSegundos(), s.restanteSegundos(LocalDateTime.now()), lista);
+                s.getIniciadoEm(), s.getLimiteSegundos(), comTempoAdicional(s), s.restanteSegundos(LocalDateTime.now()),
+                lista);
     }
 
     private ResultadoSimuladoDTO paraResultado(SimuladoModel s, Map<Long, ProvaQuestaoModel> questoes) {
@@ -269,7 +289,7 @@ public class SimuladoService {
         int duracao = valor(s.getDuracaoSegundos());
         return new ResultadoSimuladoDTO(s.getId(), provaId, descrever(s), s.getEscopo(), valor(s.getAcertos()),
                 valor(s.getValidas()), respondidas, s.getTotalQuestoes(), duracao, s.getLimiteSegundos(),
-                duracao <= s.getLimiteSegundos(), s.getEntregueEm(), porArea, itens);
+                comTempoAdicional(s), duracao <= s.getLimiteSegundos(), s.getEntregueEm(), porArea, itens);
     }
 
     private static int valor(Integer n) {

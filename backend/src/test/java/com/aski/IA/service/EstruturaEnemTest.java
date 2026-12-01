@@ -29,4 +29,14 @@ class EstruturaEnemTest {
         assertTrue(EstruturaEnem.ehLinguaEstrangeira(2015, Dia.EXATAS, 95));
         assertFalse(EstruturaEnem.ehLinguaEstrangeira(2015, Dia.HUMANAS, 1));
     }
+
+    @Test
+    void tempoAdicional() {
+        // Dia inteiro: os 60 minutos do edital do ENEM.
+        assertEquals(60 * 60, EstruturaEnem.tempoAdicionalSegundos(true, 90));
+        // Uma área: 40 s por questão — 45 questões = 30 min.
+        assertEquals(30 * 60, EstruturaEnem.tempoAdicionalSegundos(false, 45));
+        // A conta por questão bate com o dia inteiro: 90 questões = 60 min.
+        assertEquals(EstruturaEnem.tempoAdicionalSegundos(true, 90), EstruturaEnem.tempoAdicionalSegundos(false, 90));
+    }
 }

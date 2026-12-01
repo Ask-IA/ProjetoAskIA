@@ -218,6 +218,19 @@
                 </div>
               }
 
+              <label class="opcao-adicional">
+                <input type="checkbox" [checked]="config().tempoAdicional"
+                       (change)="mudarTempoAdicional($any($event.target).checked)" />
+                <span>
+                  Tenho tempo adicional no ENEM
+                  <small>+{{ acrescimoTempoAdicional(prova, config().escopo) }} neste simulado</small>
+                </span>
+              </label>
+              <small class="dica">
+                Para quem teve o atendimento especializado aprovado pelo Inep: 60 min a mais por dia de prova.
+                Numa área só, o acréscimo é proporcional (40 s por questão).
+              </small>
+
               @if (!prova.gabaritoOficial) {
                 <p class="aviso-alerta">Esta prova ainda não tem gabarito oficial: você pode fazer o simulado, mas sem correção.</p>
               }
@@ -274,6 +287,7 @@
             </span>
             <span class="historico-meta">
               {{ tempo(h.duracaoSegundos) }}
+              @if (h.tempoAdicional) { · com tempo adicional }
               @if (h.duracaoSegundos > h.limiteSegundos) { <span class="fora-tempo">· fora do tempo</span> }
               · {{ h.entregueEm | date: 'dd/MM' }}
             </span>

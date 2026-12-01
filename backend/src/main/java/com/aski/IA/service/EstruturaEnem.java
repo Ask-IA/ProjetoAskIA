@@ -95,6 +95,23 @@ public final class EstruturaEnem {
         return quantidade * 180;
     }
 
+    /** Tempo adicional do atendimento especializado do ENEM: 60 minutos a mais em cada dia. */
+    public static final int TEMPO_ADICIONAL_DIA_SEGUNDOS = 60 * 60;
+
+    /** Os mesmos 60 minutos divididos pelas 90 questões objetivas de um dia: 40 s por questão. */
+    public static final int TEMPO_ADICIONAL_POR_QUESTAO_SEGUNDOS = TEMPO_ADICIONAL_DIA_SEGUNDOS / 90;
+
+    /**
+     * Tempo adicional de um simulado, para quem tem esse direito no ENEM.
+     * - Dia inteiro: os 60 minutos do edital, exatamente.
+     * - Uma área só: proporcional ao número de questões (40 s cada; 45 questões = 30 min).
+     *   O ENEM só define o tempo adicional do dia inteiro; dar os 60 min cheios para metade das
+     *   questões criaria uma folga que o aluno não vai ter na prova.
+     */
+    public static int tempoAdicionalSegundos(boolean diaInteiro, int quantidadeQuestoes) {
+        return diaInteiro ? TEMPO_ADICIONAL_DIA_SEGUNDOS : quantidadeQuestoes * TEMPO_ADICIONAL_POR_QUESTAO_SEGUNDOS;
+    }
+
     /** Nome legível de uma área, para mensagens e para a explicação das questões no quiz. */
     public static String nomeArea(String area) {
         return switch (area) {

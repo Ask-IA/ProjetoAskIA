@@ -80,7 +80,10 @@ export interface Simulado {
   lingua: Lingua | null;
   status: 'EM_ANDAMENTO' | 'ENTREGUE' | 'ABANDONADO';
   iniciadoEm: string;
+  /** Já inclui o tempo adicional, quando `tempoAdicional` é true. */
   limiteSegundos: number;
+  /** Feito com o tempo adicional do atendimento especializado do ENEM. */
+  tempoAdicional: boolean;
   /** Calculado no servidor no momento da resposta (negativo = estourou o tempo). */
   restanteSegundos: number;
   questoes: QuestaoSimulado[];
@@ -112,6 +115,8 @@ export interface ResultadoSimulado {
   totalQuestoes: number;
   duracaoSegundos: number;
   limiteSegundos: number;
+  tempoAdicional: boolean;
+  /** Compara com o limite que já inclui o tempo adicional. */
   dentroDoTempo: boolean;
   entregueEm: string;
   porArea: { area: AreaEnem; acertos: number; validas: number }[];
@@ -127,6 +132,7 @@ export interface SimuladoResumo {
   totalQuestoes: number;
   duracaoSegundos: number;
   limiteSegundos: number;
+  tempoAdicional: boolean;
   entregueEm: string;
 }
 
@@ -188,8 +194,8 @@ export class ProvasService {
 
   // ---------- simulados ----------
 
-  iniciarSimulado(provaId: number, escopo: EscopoSimulado, lingua: Lingua | null): Observable<Simulado> {
-    return this.http.post<Simulado>(`${this.api}/simulados`, { provaId, escopo, lingua });
+  iniciarSimulado(provaId: number, escopo: EscopoSimulado, lingua: Lingua | null, tempoAdicional = false): Observable<Simulado> {
+    return this.http.post<Simulado>(`${this.api}/simulados`, { provaId, escopo, lingua, tempoAdicional });
   }
 
   /** O simulado em andamento, ou null (o backend responde 204 quando não há). */

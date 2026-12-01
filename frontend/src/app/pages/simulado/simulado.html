@@ -26,7 +26,13 @@
           <p class="percentual">Esta prova ainda não tem gabarito oficial. Quando alguém enviar, os próximos simulados terão correção.</p>
         }
         <dl class="numeros">
-          <div><dt>Tempo</dt><dd>{{ tempo(r.duracaoSegundos) }} <small>de {{ tempo(r.limiteSegundos) }}</small></dd></div>
+          <div>
+            <dt>Tempo</dt>
+            <dd>
+              {{ tempo(r.duracaoSegundos) }} <small>de {{ tempo(r.limiteSegundos) }}</small>
+              @if (r.tempoAdicional) { <small class="com-adicional">com tempo adicional</small> }
+            </dd>
+          </div>
           <div><dt>Respondidas</dt><dd>{{ r.respondidas }} <small>de {{ r.totalQuestoes }}</small></dd></div>
           <div>
             <dt>Ritmo</dt>
@@ -34,7 +40,9 @@
           </div>
         </dl>
         @if (!r.dentroDoTempo) {
-          <p class="fora-tempo">Entregue depois do tempo oficial — no ENEM, a prova seria recolhida antes.</p>
+          <p class="fora-tempo">
+            Entregue depois do tempo {{ r.tempoAdicional ? 'oficial com o tempo adicional' : 'oficial' }} — no ENEM, a prova seria recolhida antes.
+          </p>
         }
         <p class="nota-tri">Isto é acerto bruto. A nota do ENEM usa a TRI, que depende de parâmetros que o INEP não divulga
           junto com a prova — por isso o app não estima a nota TRI.</p>
@@ -120,7 +128,10 @@
       <header class="barra-simulado" [class.alerta]="alerta()">
         <div class="barra-info">
           <strong class="barra-prova">{{ s.prova }}</strong>
-          <small>{{ respondidas() }} de {{ total() }} respondidas</small>
+          <small>
+            {{ respondidas() }} de {{ total() }} respondidas
+            @if (s.tempoAdicional) { · com tempo adicional }
+          </small>
         </div>
         <div class="relogio" role="timer" [attr.aria-label]="'Tempo restante: ' + tempo(restante())">
           <app-icone nome="relogio" [tamanho]="18" />
