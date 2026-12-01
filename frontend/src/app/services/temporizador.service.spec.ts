@@ -151,4 +151,58 @@ describe('TemporizadorService', () => {
     vi.advanceTimersByTime(10_000);
     http.expectNone(API_SESSOES);
   });
+
+  // ----- duas abas abertas -----
+
+  /** Outra aba do mesmo navegador: outra instância, o mesmo localStorage. */
+  function outraAba(): TemporizadorService {
+    const aba = TestBed.runInInjectionContext(() => new TemporizadorService());
+    aba.usarConta(1);
+    return aba;
+  }
+
+  /** O navegador avisa as OUTRAS abas quando o localStorage muda (no teste, disparamos à mão). */
+  function avisarOutrasAbas(): void {
+    const chave = 'askia-temporizador-1';
+    window.dispatchEvent(new StorageEvent('storage', { key: chave, newValue: localStorage.getItem(chave) }));
+  }
+
+  it('completar os 25 min com duas abas abertas registra uma vez só', () => {
+    service.comecar(MATEMATICA);
+    const abaB = outraAba(); // abriu a segunda aba com o temporizador rodando
+    expect(abaB.rodando()).toBe(true);
+
+    vi.advanceTimersByTime(DURACAO_MS);
+    // As duas abas chegaram aos 25 min, mas só uma reivindicou a sessão.
+    const pendentes = [service.registroPendente(), abaB.registroPendente()].filter(r => r !== null);
+    expect(pendentes.length).toBe(1);
+
+    vi.advanceTimersByTime(5000);
+    http.expectOne(API_SESSOES).flush({});
+  });
+
+  it('encerrar numa aba faz a outra parar, sem registrar de novo', () => {
+    service.comecar(MATEMATICA);
+    const abaB = outraAba();
+    vi.advanceTimersByTime(10 * MINUTO);
+
+    service.encerrar();
+    avisarOutrasAbas();
+    expect(abaB.ativo()).toBe(false);
+    expect(abaB.registroPendente()).toBeNull();
+
+    vi.advanceTimersByTime(DURACAO_MS);
+    http.expectOne(API_SESSOES).flush({}); // só o registro da aba que encerrou
+  });
+
+  it('pausar numa aba pausa a outra', () => {
+    service.comecar(MATEMATICA);
+    const abaB = outraAba();
+    vi.advanceTimersByTime(5 * MINUTO);
+
+    service.pausar();
+    avisarOutrasAbas();
+    expect(abaB.pausado()).toBe(true);
+    expect(abaB.tempoFormatado()).toBe('20:00');
+  });
 });

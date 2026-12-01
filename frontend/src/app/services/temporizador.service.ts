@@ -29,6 +29,15 @@
 // O estado (matéria, início, acumulado) fica no localStorage, numa chave por
 // conta. Se o tempo acabou enquanto o app estava fechado, NÃO registramos
 // sozinhos: o aluno pode ter largado o estudo no meio. Perguntamos.
+//
+// DUAS ABAS ABERTAS
+// Sem cuidado, cada aba contaria sozinha e, ao completar os 25 min, as duas
+// registrariam a mesma sessão (tempo em dobro no Cronograma). Duas defesas:
+// - o evento "storage" avisa as outras abas quando uma começa, pausa ou
+//   encerra; elas passam a mostrar o mesmo estado, sem registrar nada;
+// - ao completar os 25 min, a aba só registra se "reivindicar" a sessão:
+//   confere que ela ainda está salva e a apaga. A segunda aba encontra o
+//   estado já apagado e não registra de novo.
 
 import { DOCUMENT } from '@angular/common';
 import { Injectable, computed, inject, signal } from '@angular/core';
@@ -112,6 +121,10 @@ export class TemporizadorService {
     // A aba voltou a aparecer: atualiza na hora, sem esperar o próximo tique atrasado.
     this.documento.addEventListener('visibilitychange', () => {
       if (!this.documento.hidden && this.rodando()) this.tique();
+    });
+    // Outra aba mexeu no temporizador desta conta: acompanha, sem registrar nada.
+    this.documento.defaultView?.addEventListener('storage', evento => {
+      if (evento.key !== null && evento.key === this.chave()) this.sincronizar(evento.newValue);
     });
   }
 
@@ -231,10 +244,56 @@ export class TemporizadorService {
     this.agora.set(Date.now());
     if (!this.rodando() || this.decorridoMs() < DURACAO_MS) return;
 
-    // Completou os 25 min com o app aberto: registra como um "Encerrar".
+    // Completou os 25 min com o app aberto: registra como um "Encerrar" —
+    // mas só uma aba registra (ver "DUAS ABAS ABERTAS" no topo).
     const materia = this.materia()!;
+    const minhaSessao = this.reivindicar();
     this.zerar();
-    this.agendarRegistro({ materia, minutos: Math.round(DURACAO_MS / 60000) });
+    if (minhaSessao) this.agendarRegistro({ materia, minutos: Math.round(DURACAO_MS / 60000) });
+  }
+
+  /**
+   * Confere se a sessão desta aba ainda está salva (mesma matéria e mesmo início) e a apaga.
+   * Se outra aba já apagou, quem registra é ela. Com o armazenamento bloqueado não há como
+   * combinar com outras abas — e também não há como elas existirem com o mesmo estado.
+   */
+  private reivindicar(): boolean {
+    const chave = this.chave();
+    if (!chave) return true;
+    try {
+      const salvo: EstadoSalvo | null = JSON.parse(localStorage.getItem(chave) ?? 'null');
+      const minha = this.estadoValido(salvo)
+        && salvo.materia.id === this.materia()?.id
+        && salvo.iniciadoEm === this.iniciadoEm();
+      if (minha) localStorage.removeItem(chave);
+      return minha;
+    } catch {
+      return true;
+    }
+  }
+
+  /** Aplica o que outra aba salvou. Nunca registra nem salva: quem mudou já salvou. */
+  private sincronizar(valor: string | null): void {
+    let estado: unknown = null;
+    try {
+      estado = valor === null ? null : JSON.parse(valor);
+    } catch {
+      estado = null;
+    }
+    if (!this.estadoValido(estado)) {
+      // A outra aba encerrou, zerou ou registrou: aqui só para de mostrar.
+      this.desligarTique();
+      this.materia.set(null);
+      this.iniciadoEm.set(null);
+      this.acumuladoMs.set(0);
+      return;
+    }
+    this.materia.set(estado.materia);
+    this.acumuladoMs.set(estado.acumuladoMs);
+    this.iniciadoEm.set(estado.iniciadoEm);
+    this.agora.set(Date.now());
+    if (this.rodando()) this.ligarTique();
+    else this.desligarTique();
   }
 
   private agendarRegistro(registro: Registro): void {

@@ -522,6 +522,17 @@ label[for] {
   }
 }
 
+/* Dois avisos ao mesmo tempo ("tópico removido" de uma tela + aviso do temporizador,
+   que mora no layout): o do temporizador sobe para não ficar por cima do outro. */
+body:has(.conteudo .aviso-desfazer) .aviso-desfazer.aviso-temporizador {
+  bottom: calc(var(--altura-barra-celular) + 80px);
+}
+@media (min-width: 768px) {
+  body:has(.conteudo .aviso-desfazer) .aviso-desfazer.aviso-temporizador {
+    bottom: 88px;
+  }
+}
+
 /* ================================================================
    8. LOGIN E CADASTRO (compartilhado pelas duas telas)
    ================================================================ */
