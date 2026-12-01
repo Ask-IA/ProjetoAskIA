@@ -16,10 +16,13 @@
 //   de Matérias (por exemplo, para tirar uma dúvida no Ask IA) parava a contagem
 //   e perdia os minutos. Esta tela agora só mostra e comanda o serviço;
 // - "Zerar" virou "Encerrar": registra o tempo estudado no Cronograma, com
-//   "Desfazer" por 5 s (o aviso aparece no layout, em qualquer tela).
+//   "Desfazer" por 5 s (o aviso aparece no layout, em qualquer tela);
+// - cada tópico tem "Tirar dúvida", que abre o Ask IA com a pergunta pronta.
+//   Matérias deixa de ser uma lista solta e vira a porta de entrada do produto.
 
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { EstudosService, Materia, Topico } from '../../services/estudos.service';
 import { AreaEnem, NOME_AREA, SUGESTOES_MATERIA, areaDaMateria, classeArea } from '../../core/areas';
 import { Icone } from '../../shared/icone';
@@ -33,7 +36,7 @@ interface RemocaoPendente {
 @Component({
   selector: 'app-materias',
   standalone: true,
-  imports: [FormsModule, Icone],
+  imports: [FormsModule, RouterLink, Icone],
   templateUrl: './materias.html',
   styleUrl: './materias.css',
   host: { class: 'pagina' },
@@ -154,6 +157,11 @@ export class Materias implements OnInit, OnDestroy {
       next: () => this.carregar(true),
       error: () => this.erro.set('Não foi possível atualizar o tópico.'),
     });
+  }
+
+  /** Pergunta já escrita no Ask IA (o Ask IA lê ?pergunta= ao abrir). */
+  perguntaSobre(topico: Topico, materia: Materia): string {
+    return `Me explique ${topico.nome} (${materia.nome}) com um exemplo, como cai no ENEM.`;
   }
 
   // ----- Remover com "Desfazer" -----

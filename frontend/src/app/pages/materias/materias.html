@@ -72,6 +72,11 @@
                 <small>{{ topico.concluido ? 'Concluído' : 'Pendente' }}</small>
               </span>
             </label>
+            <a class="link-acao tirar-duvida" routerLink="/app/ask"
+               [queryParams]="{ pergunta: perguntaSobre(topico, materia) }"
+               [attr.aria-label]="'Tirar dúvida sobre ' + topico.nome + ' no Ask IA'">
+              Tirar dúvida
+            </a>
             <button type="button" class="btn-icone" (click)="removerTopico(topico)"
                     [attr.aria-label]="'Remover o tópico ' + topico.nome" title="Remover tópico">
               <app-icone nome="lixeira" [tamanho]="18" />

@@ -57,6 +57,16 @@
 .topico label { display: flex; flex: 1; align-items: center; gap: 12px; min-height: 44px; }
 .topico input { width: 20px; height: 20px; accent-color: var(--acento); flex-shrink: 0; }
 .topico-texto { display: flex; flex-direction: column; }
+/* "Tirar dúvida": área de toque de 44 px, sem quebrar a linha no celular */
+.tirar-duvida {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  flex-shrink: 0;
+  font-size: .875rem;
+  white-space: nowrap;
+}
 .topico-texto small { color: var(--texto-suave); font-size: .8125rem; }
 .topico-texto .nome-topico { transition: color .2s ease; }
 .topico-texto.feito .nome-topico { color: var(--texto-suave); text-decoration: line-through; }
