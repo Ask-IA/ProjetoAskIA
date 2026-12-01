@@ -26,7 +26,12 @@
       </ul>
     }
 
-    <app-conta-acoes class="rodape-menu" modo="menu" />
+    <div class="rodape-menu">
+      @if (!emMaterias()) {
+        <app-indicador-temporizador modo="menu" />
+      }
+      <app-conta-acoes modo="menu" />
+    </div>
   </nav>
 
   <!-- Celular: barra de baixo com 5 destinos -->
@@ -45,6 +50,11 @@
   </nav>
 
   <main class="conteudo">
+    <!-- Celular: lembrete do temporizador fora de Matérias -->
+    @if (!emMaterias()) {
+      <app-indicador-temporizador class="indicador-celular" modo="topo" />
+    }
+
     <!-- Celular: abas para trocar entre as duas seções de Praticar ou de Plano -->
     @if (grupoAtual(); as grupo) {
       <nav class="abas-grupo" [attr.aria-label]="grupo.rotulo">
@@ -61,5 +71,31 @@
     <!-- Cada seção é renderizada aqui -->
     <router-outlet />
   </main>
+
+  <!-- Avisos do temporizador: aparecem em qualquer seção -->
+  @if (temporizador.registroPendente(); as registro) {
+    <div class="aviso-desfazer" role="status">
+      <span>{{ registro.minutos }} min de {{ registro.materia.nome }} registrados no Cronograma</span>
+      <button type="button" (click)="temporizador.desfazerRegistro()">Desfazer</button>
+    </div>
+  } @else if (temporizador.terminouFechado(); as registro) {
+    <div class="aviso-desfazer" role="status">
+      <span>
+        O temporizador de {{ registro.materia.nome }} chegou ao fim enquanto o Ask.IA estava fechado.
+        Registrar {{ registro.minutos }} min?
+      </span>
+      <span class="botoes-aviso">
+        <button type="button" (click)="temporizador.confirmarTerminoFechado()">Registrar</button>
+        <button type="button" (click)="temporizador.descartarTerminoFechado()">Descartar</button>
+      </span>
+    </div>
+  } @else if (temporizador.aviso(); as aviso) {
+    <div class="aviso-desfazer" [attr.role]="aviso.tipo === 'erro' ? 'alert' : 'status'">
+      <span>{{ aviso.texto }}</span>
+      @if (aviso.tipo === 'erro') {
+        <button type="button" (click)="temporizador.fecharAviso()">Fechar</button>
+      }
+    </div>
+  }
 
 </div>

@@ -1,0 +1,51 @@
+/* src/app/layout/indicador-temporizador/indicador-temporizador.css */
+
+:host {
+  display: block;
+}
+
+.indicador {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--acento);
+  border-radius: var(--raio-pequeno);
+  color: var(--texto-menu);
+  font-size: .875rem;
+  font-weight: 600;
+}
+.indicador:hover {
+  background: color-mix(in srgb, var(--texto) 6%, transparent);
+}
+
+.materia {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Números de largura fixa: o texto não "dança" a cada segundo */
+.tempo {
+  font-variant-numeric: tabular-nums;
+}
+
+.estado {
+  font-size: .75rem;
+  font-weight: 500;
+}
+
+/* Pausado: borda neutra; o texto "pausado" diz o estado, não só a cor */
+.indicador.pausado {
+  border-color: var(--linha);
+}
+
+/* Celular: faixa no topo do conteúdo */
+.indicador.topo {
+  margin: 12px 16px 0;
+  background: var(--cartao);
+  color: var(--texto);
+}

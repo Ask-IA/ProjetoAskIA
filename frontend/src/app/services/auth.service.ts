@@ -1,8 +1,9 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, finalize, tap } from 'rxjs';
+import { Observable, finalize, switchMap, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AskIaService } from './ask-ia.service';
+import { TemporizadorService } from './temporizador.service';
 
 export interface LoginRequest {
   /** E-mail OU nome do usuário (o backend decide pelo "@"). */
@@ -39,6 +40,10 @@ export class AuthService {
   // O histórico do Ask IA fica em memória; precisa ser esquecido ao sair/trocar de conta.
   private askIa = inject(AskIaService);
 
+  // O temporizador de estudos é por conta: carrega o da conta que entrou e,
+  // no logout, registra o que já foi estudado antes de a sessão acabar.
+  private temporizador = inject(TemporizadorService);
+
   constructor(private http: HttpClient) {}
 
   login(data: LoginRequest): Observable<UserResponse> {
@@ -66,11 +71,15 @@ export class AuthService {
   }
 
   logout(): Observable<void> {
+    // Primeiro o temporizador registra o tempo estudado: depois do POST /logout
+    // a sessão não existe mais e o backend recusaria. antesDeSair() nunca falha.
     // Esquece o usuário mesmo se o backend falhar: a tela volta para o login.
-    return this.http.post<void>(`${this.apiUrl}/logout`, {}).pipe(
+    return this.temporizador.antesDeSair().pipe(
+      switchMap(() => this.http.post<void>(`${this.apiUrl}/logout`, {})),
       finalize(() => {
         this.usuario.set(null);
         this.askIa.limpar();
+        this.temporizador.esquecerConta();
       })
     );
   }
@@ -97,5 +106,7 @@ export class AuthService {
     if (anterior && anterior.id !== usuario.id) this.askIa.limpar();
 
     this.usuario.set(usuario);
+    // Mesma conta: não faz nada. Outra conta: esquece o temporizador da anterior.
+    this.temporizador.usarConta(usuario.id);
   }
 }

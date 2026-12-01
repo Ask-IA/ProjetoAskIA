@@ -18,6 +18,8 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map } from 'rxjs';
 import { Icone, NomeIcone } from '../shared/icone';
 import { ContaAcoes } from './conta-acoes/conta-acoes';
+import { IndicadorTemporizador } from './indicador-temporizador/indicador-temporizador';
+import { TemporizadorService } from '../services/temporizador.service';
 
 interface ItemMenu {
   rotulo: string;
@@ -51,12 +53,19 @@ const GRUPOS: Record<NomeGrupo, { rotulo: string; icone: NomeIcone; abas: ItemMe
 @Component({
   selector: 'app-layout',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, Icone, ContaAcoes],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, Icone, ContaAcoes, IndicadorTemporizador],
   templateUrl: './layout.html',
   styleUrl: './layout.css',
 })
 export class Layout {
   private router = inject(Router);
+
+  /**
+   * O temporizador de estudos mora no layout: o indicador e os avisos
+   * ("X min registrados · Desfazer") aparecem em qualquer seção, porque os
+   * 25 min podem acabar enquanto o aluno está no Ask IA.
+   */
+  protected temporizador = inject(TemporizadorService);
 
   // Ask IA vem primeiro: a ordem do menu comunica a prioridade do produto.
   readonly gruposComputador: GrupoMenu[] = [
@@ -74,6 +83,9 @@ export class Layout {
     ),
     { initialValue: this.router.url }
   );
+
+  /** Em Matérias o temporizador já aparece grande; o indicador seria repetido. */
+  readonly emMaterias = computed(() => this.url().startsWith(MATERIAS.rota));
 
   /** Última seção aberta em cada grupo: tocar em "Praticar" volta para ela. */
   private readonly ultimaDoGrupo = signal<Record<NomeGrupo, string>>({

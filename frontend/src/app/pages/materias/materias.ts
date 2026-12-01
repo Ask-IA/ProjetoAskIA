@@ -10,12 +10,20 @@
 // - remover tópico tem "Desfazer" por 5 s (toque acidental é comum no celular);
 // - quando o temporizador termina, oferece registrar a sessão no Cronograma.
 //   Antes os 25 minutos se perdiam e o aluno tinha de digitar de novo lá.
+//
+// Mudanças de 01/12:
+// - o temporizador saiu desta tela e foi para o TemporizadorService. Antes, sair
+//   de Matérias (por exemplo, para tirar uma dúvida no Ask IA) parava a contagem
+//   e perdia os minutos. Esta tela agora só mostra e comanda o serviço;
+// - "Zerar" virou "Encerrar": registra o tempo estudado no Cronograma, com
+//   "Desfazer" por 5 s (o aviso aparece no layout, em qualquer tela).
 
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EstudosService, Materia, Topico } from '../../services/estudos.service';
 import { AreaEnem, NOME_AREA, SUGESTOES_MATERIA, areaDaMateria, classeArea } from '../../core/areas';
 import { Icone } from '../../shared/icone';
+import { TemporizadorService } from '../../services/temporizador.service';
 
 interface RemocaoPendente {
   materiaId: number;
@@ -32,6 +40,7 @@ interface RemocaoPendente {
 })
 export class Materias implements OnInit, OnDestroy {
   private estudos = inject(EstudosService);
+  protected temporizador = inject(TemporizadorService);
 
   readonly classeArea = classeArea;
   readonly sugestoesMateria = SUGESTOES_MATERIA;
@@ -53,28 +62,12 @@ export class Materias implements OnInit, OnDestroy {
     return (this.selecionada()?.topicos ?? []).filter(t => t.id !== pendente?.topico.id);
   });
 
-  // ----- Temporizador (pomodoro 25min) -----
-  readonly duracaoPadrao = 25 * 60;
-  segundosRestantes = signal(this.duracaoPadrao);
-  rodando = signal(false);
-  /** A matéria fica "presa" ao temporizador quando ele começa. */
-  materiaDoTemporizador = signal<Materia | null>(null);
-  terminou = signal(false);
-  sessaoRegistrada = signal('');
-  private intervalo?: ReturnType<typeof setInterval>;
-
-  tempoFormatado = computed(() => {
-    const m = Math.floor(this.segundosRestantes() / 60);
-    const s = this.segundosRestantes() % 60;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  });
-
   ngOnInit(): void {
     this.carregar();
   }
 
   ngOnDestroy(): void {
-    clearInterval(this.intervalo);
+    // O temporizador NÃO para aqui: ele vive no TemporizadorService.
     this.confirmarRemocao(); // saiu da tela com um "Desfazer" aberto: a remoção vale
   }
 
@@ -133,6 +126,7 @@ export class Materias implements OnInit, OnDestroy {
     this.estudos.removerMateria(materia.id).subscribe({
       next: () => {
         if (this.selecionada()?.id === materia.id) this.selecionada.set(null);
+        this.temporizador.materiaRemovida(materia.id);
         this.carregar(true);
       },
       error: () => this.erro.set('Não foi possível remover a matéria.'),
@@ -185,52 +179,6 @@ export class Materias implements OnInit, OnDestroy {
     this.estudos.removerTopico(pendente.materiaId, pendente.topico.id).subscribe({
       next: () => this.carregar(true),
       error: () => this.erro.set('Não foi possível remover o tópico.'),
-    });
-  }
-
-  // ----- Temporizador -----
-
-  comecar(): void {
-    if (this.rodando()) return;
-    if (!this.materiaDoTemporizador()) this.materiaDoTemporizador.set(this.selecionada());
-    this.terminou.set(false);
-    this.sessaoRegistrada.set('');
-    this.rodando.set(true);
-    this.intervalo = setInterval(() => {
-      if (this.segundosRestantes() > 1) {
-        this.segundosRestantes.update(s => s - 1);
-      } else {
-        this.segundosRestantes.set(0);
-        this.pausar();
-        this.terminou.set(true);
-      }
-    }, 1000);
-  }
-
-  pausar(): void {
-    this.rodando.set(false);
-    clearInterval(this.intervalo);
-  }
-
-  zerar(): void {
-    this.pausar();
-    this.segundosRestantes.set(this.duracaoPadrao);
-    this.materiaDoTemporizador.set(null);
-    this.terminou.set(false);
-  }
-
-  /** Terminou os 25 min: registra a sessão direto no Cronograma. */
-  registrarSessao(): void {
-    const materia = this.materiaDoTemporizador();
-    if (!materia) return;
-    const minutos = Math.round(this.duracaoPadrao / 60);
-
-    this.estudos.registrarSessao({ materiaId: materia.id, minutos, anotacoes: 'Temporizador' }).subscribe({
-      next: () => {
-        this.sessaoRegistrada.set(`${minutos} min de ${materia.nome} registrados no Cronograma.`);
-        this.zerar();
-      },
-      error: () => this.erro.set('Não foi possível registrar a sessão.'),
     });
   }
 }

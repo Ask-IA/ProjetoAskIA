@@ -116,7 +116,8 @@
   }
 
   .barra-celular,
-  .abas-grupo {
+  .abas-grupo,
+  .indicador-celular {
     display: none;
   }
 
@@ -189,6 +190,9 @@
   }
 
   .rodape-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
     margin-top: auto;
     padding-top: 16px;
   }
@@ -199,4 +203,11 @@
   .pilula-icone {
     transition: none;
   }
+}
+
+/* Aviso do temporizador com duas ações (Registrar / Descartar) */
+.botoes-aviso {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
 }

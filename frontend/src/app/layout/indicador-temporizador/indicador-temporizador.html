@@ -1,0 +1,14 @@
+<!-- src/app/layout/indicador-temporizador/indicador-temporizador.html -->
+
+@if (temporizador.materia(); as materia) {
+  <a routerLink="/app/materias" class="indicador" [class.topo]="modo() === 'topo'"
+     [class.pausado]="temporizador.pausado()"
+     [attr.aria-label]="'Temporizador de ' + materia.nome + (temporizador.pausado() ? ', pausado' : '') + ': ' + temporizador.tempoFormatado() + ' restantes. Abrir Matérias.'">
+    <app-icone nome="relogio" [tamanho]="18" />
+    <span class="materia">{{ materia.nome }}</span>
+    <span class="tempo">{{ temporizador.tempoFormatado() }}</span>
+    @if (temporizador.pausado()) {
+      <span class="estado">pausado</span>
+    }
+  </a>
+}

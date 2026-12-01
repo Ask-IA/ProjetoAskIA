@@ -82,39 +82,34 @@
         }
       </ul>
 
-      <!-- Temporizador de Estudos -->
+      <!-- Temporizador de Estudos (o estado vive no TemporizadorService) -->
       <div class="temporizador">
         <h3>Temporizador de estudos</h3>
-        @if (materiaDoTemporizador(); as emFoco) {
-          <p class="aviso">Estudando: {{ emFoco.nome }}</p>
-        }
-        <div class="mostrador" [class.rodando]="rodando()" role="timer" aria-live="off">{{ tempoFormatado() }}</div>
-
-        @if (terminou() && materiaDoTemporizador(); as emFoco) {
-          <div class="terminou" role="status">
-            <p>Terminou! Quer registrar 25 min de {{ emFoco.nome }} no Cronograma?</p>
-            <div class="controles">
-              <button type="button" class="btn-acento" (click)="registrarSessao()">Registrar sessão</button>
-              <button type="button" class="btn-contorno" (click)="zerar()">Agora não</button>
-            </div>
-          </div>
-        } @else {
-          <div class="controles">
-            @if (!rodando()) {
-              <button type="button" class="btn-acento" (click)="comecar()">Começar</button>
-            } @else {
-              <button type="button" class="btn-acento" (click)="pausar()">Pausar</button>
-            }
-            <button type="button" class="btn-contorno" (click)="zerar()">Zerar</button>
-          </div>
-        }
-
-        @if (sessaoRegistrada()) {
-          <p class="confirmacao" role="status">
-            <app-icone nome="check" [tamanho]="18" />
-            {{ sessaoRegistrada() }}
+        @if (temporizador.materia(); as emFoco) {
+          <p class="aviso">
+            Estudando: {{ emFoco.nome }}{{ temporizador.pausado() ? ' (pausado)' : '' }}
           </p>
         }
+        <div class="mostrador" [class.rodando]="temporizador.rodando()" role="timer" aria-live="off">
+          {{ temporizador.tempoFormatado() }}
+        </div>
+
+        <div class="controles">
+          @if (!temporizador.rodando()) {
+            <button type="button" class="btn-acento" (click)="temporizador.comecar(materia)">
+              {{ temporizador.pausado() ? 'Continuar' : 'Começar' }}
+            </button>
+          } @else {
+            <button type="button" class="btn-acento" (click)="temporizador.pausar()">Pausar</button>
+          }
+          <button type="button" class="btn-contorno" (click)="temporizador.encerrar()"
+                  [disabled]="!temporizador.ativo()">
+            Encerrar
+          </button>
+        </div>
+        <p class="explica-temporizador">
+          Pode trocar de tela: a contagem continua. Encerrar salva o tempo no Cronograma (a partir de 1 min).
+        </p>
       </div>
     } @else if (!carregando()) {
       <p class="aviso">Selecione ou cadastre uma matéria para começar.</p>
