@@ -215,6 +215,29 @@ export class SimuladoPagina implements OnInit {
 
   // ---------- resultado ----------
 
+  /** Errou ou deixou em branco uma questão que tem gabarito: vale oferecer o Ask IA. */
+  podePerguntar(item: ItemResultado): boolean {
+    return item.acertou === false && !!item.correta;
+  }
+
+  /**
+   * Pergunta pronta para o Ask IA sobre uma questão errada. Leva o enunciado (cortado se for
+   * muito longo, para não gastar a cota de tokens do plano gratuito), as alternativas, o
+   * gabarito oficial e a resposta do aluno. O Ask IA NÃO vê figuras, gráficos e tabelas: por
+   * isso a tela avisa ao lado do link.
+   */
+  perguntaSobre(item: ItemResultado): string {
+    const r = this.resultado();
+    const enunciado = cortar(item.enunciado, 1200);
+    const alternativas = item.alternativas
+      .map((alt, i) => `${LETRAS[i]}) ${cortar(alt, 200)}`)
+      .join(' ');
+    const marcada = item.resposta ? `Eu marquei ${item.resposta}.` : 'Deixei em branco.';
+    return `Questão ${item.numero} do ${r?.prova ?? 'ENEM'}. ${enunciado} Alternativas: ${alternativas} ` +
+      `Gabarito oficial: ${item.correta}. ${marcada} Me explique por que a resposta certa é ${item.correta}` +
+      `${item.resposta ? ' e onde eu errei' : ''}.`;
+  }
+
   alternarItem(item: ItemResultado): void {
     this.abertaNoResultado.set(this.abertaNoResultado() === item.questaoId ? null : item.questaoId);
   }
@@ -286,4 +309,12 @@ function apagar(chaveStorage: string): void {
 function mensagemDe(erro: HttpErrorResponse, padrao: string): string {
   const mensagem = erro.error?.message;
   return typeof mensagem === 'string' && mensagem ? mensagem : padrao;
+}
+
+/** Corta textos longos no limite, sem partir a última palavra. */
+function cortar(texto: string, limite: number): string {
+  const limpo = texto.replace(/\s+/g, ' ').trim();
+  if (limpo.length <= limite) return limpo;
+  const corte = limpo.slice(0, limite);
+  return corte.slice(0, corte.lastIndexOf(' ') > 0 ? corte.lastIndexOf(' ') : limite) + '… (texto cortado)';
 }

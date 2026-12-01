@@ -228,3 +228,16 @@
 .com-adicional {
   display: block;
 }
+
+/* Links da questão revisada: página original e Ask IA */
+.links-revisao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.aviso-imagem {
+  display: block;
+  margin-top: 6px;
+  color: var(--texto-suave);
+  font-size: .8125rem;
+}

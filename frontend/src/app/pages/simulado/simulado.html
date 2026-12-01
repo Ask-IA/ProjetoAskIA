@@ -105,7 +105,20 @@
                       </li>
                     }
                   </ol>
-                  <a class="link-acao" [href]="imagem(item.imagemUrl)" target="_blank" rel="noopener">Ver a página original da prova</a>
+                  <div class="links-revisao">
+                    <a class="link-acao" [href]="imagem(item.imagemUrl)" target="_blank" rel="noopener">Ver a página original da prova</a>
+                    @if (podePerguntar(item)) {
+                      <a class="link-acao" routerLink="/app/ask" [queryParams]="{ pergunta: perguntaSobre(item) }">
+                        Perguntar ao Ask IA por que errei
+                      </a>
+                    }
+                  </div>
+                  @if (podePerguntar(item)) {
+                    <small class="aviso-imagem">
+                      O Ask IA recebe só o texto da questão. Se ela depende de gráfico, figura ou tabela,
+                      a explicação pode sair incompleta — confira na página original.
+                    </small>
+                  }
                 </div>
               }
             </li>
