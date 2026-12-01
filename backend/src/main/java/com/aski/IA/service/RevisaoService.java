@@ -63,7 +63,7 @@ public class RevisaoService {
     @Transactional(readOnly = true)
     public ResultadoGeracaoDTO<FlashcardRespostaDTO> gerarFlashcards(Long usuarioId, Long materiaId) {
         MateriaModel materia = materiaService.buscarDoUsuario(usuarioId, materiaId);
-        List<String> topicos = nomesDosTopicos(materia);
+        List<String> topicos = topicosParaRevisar(materia);
 
         try {
             List<CartaoGeradoDTO> cartoes = iaService.gerarFlashcards(materia.getNome(), topicos);
@@ -101,6 +101,25 @@ public class RevisaoService {
 
     private List<String> nomesDosTopicos(MateriaModel materia) {
         return materia.getTopicos().stream().map(TopicoModel::getNome).toList();
+    }
+
+    /**
+     * Tópicos que os flashcards devem cobrir: os PENDENTES, porque é o que o aluno ainda está
+     * estudando — revisar o que ele já marcou como concluído gasta a cota com o que já sabe.
+     * Se todos estão concluídos (ou a matéria não tem tópico), volta a usar todos: melhor
+     * revisar o que já viu do que gerar cartões só pelo nome da matéria.
+     *
+     * Só os flashcards usam esta regra; o quiz continua com todos os tópicos
+     * (nomesDosTopicos) — mudar o quiz é decisão de quem cuida dele.
+     */
+    static List<String> topicosParaRevisar(MateriaModel materia) {
+        List<String> pendentes = materia.getTopicos().stream()
+                .filter(t -> !t.isConcluido())
+                .map(TopicoModel::getNome)
+                .toList();
+        return pendentes.isEmpty()
+                ? materia.getTopicos().stream().map(TopicoModel::getNome).toList()
+                : pendentes;
     }
 
     // ---------- histórico de tentativas de quiz (evolução real, não só o placar da última) ----------
