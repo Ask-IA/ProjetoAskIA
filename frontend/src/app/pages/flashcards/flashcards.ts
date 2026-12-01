@@ -1,6 +1,6 @@
 // src/app/pages/flashcards/flashcards.ts
 //
-// Revisão por flashcards, gerados pela IA (OpenAI, via backend) a partir das
+// Revisão por flashcards, gerados pela IA (via backend) a partir das
 // matérias/tópicos que o aluno já cadastrou em Matérias — igual ao Quiz:
 // escolhe a matéria, pede um lote novo pra IA, revisa cartão por cartão.
 //
@@ -9,6 +9,10 @@
 //
 // "Acertei" e "Errei" com ícone e texto; no fim, os cartões errados viram
 // atalho para tirar a dúvida no Ask IA.
+//
+// 01/12: "Revisar os que errei" recomeça só com os cartões errados, rodada após
+// rodada, até o aluno acertar todos. É repetição dentro da mesma sessão — não é
+// revisão espaçada (essa precisaria guardar o histórico no backend).
 
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -46,6 +50,8 @@ export class Flashcards implements OnInit {
   acertos = signal(0);
   errados = signal<Flashcard[]>([]);
   terminou = signal(false);
+  /** 1 = lote completo; 2 em diante = só os cartões errados na rodada anterior. */
+  rodada = signal(1);
 
   atual = computed<Flashcard | null>(() => this.cartoes()[this.indice()] ?? null);
   area = computed(() => areaDaMateria(this.atual()?.materia));
@@ -78,6 +84,7 @@ export class Flashcards implements OnInit {
       next: resultado => {
         this.doBanco.set(resultado.doBanco);
         this.cartoes.set(resultado.itens);
+        this.rodada.set(1);
         this.gerando.set(false);
         this.indice.set(0);
         this.virado.set(false);
@@ -108,6 +115,7 @@ export class Flashcards implements OnInit {
         }
         this.doBanco.set(true);
         this.cartoes.set(cartoes);
+        this.rodada.set(1);
         this.indice.set(0);
         this.virado.set(false);
         this.acertos.set(0);
@@ -136,6 +144,19 @@ export class Flashcards implements OnInit {
       this.indice.update(i => i + 1);
       this.virado.set(false);
     }
+  }
+
+  /** Nova rodada só com os cartões errados (na mesma ordem em que apareceram). */
+  revisarErrados(): void {
+    const errados = this.errados();
+    if (errados.length === 0) return;
+    this.cartoes.set(errados);
+    this.rodada.update(r => r + 1);
+    this.indice.set(0);
+    this.virado.set(false);
+    this.acertos.set(0);
+    this.errados.set([]);
+    this.terminou.set(false);
   }
 
   reiniciar(): void {

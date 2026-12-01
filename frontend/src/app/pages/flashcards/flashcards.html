@@ -39,7 +39,13 @@
   </section>
 } @else if (terminou()) {
   <section class="cartao-app resumo">
-    <h2>Revisão concluída</h2>
+    <h2>
+      @if (rodada() > 1 && errados().length === 0) {
+        Você acertou todos!
+      } @else {
+        Revisão concluída
+      }
+    </h2>
     <p class="placar">
       <span class="placar-item acerto"><app-icone nome="check" [tamanho]="18" /> {{ acertos() }} {{ acertos() === 1 ? 'acerto' : 'acertos' }}</span>
       <span class="placar-item erro"><app-icone nome="x" [tamanho]="18" /> {{ errados().length }} {{ errados().length === 1 ? 'erro' : 'erros' }}</span>
@@ -60,7 +66,14 @@
     }
 
     <div class="acoes-final">
-      <button type="button" class="btn-acento" (click)="gerar()">Gerar outro lote</button>
+      @if (errados().length > 0) {
+        <button type="button" class="btn-acento" (click)="revisarErrados()">
+          Revisar {{ errados().length === 1 ? 'o cartão que errei' : 'os ' + errados().length + ' que errei' }}
+        </button>
+        <button type="button" class="btn-contorno" (click)="gerar()">Gerar outro lote</button>
+      } @else {
+        <button type="button" class="btn-acento" (click)="gerar()">Gerar outro lote</button>
+      }
       <button type="button" class="btn-contorno" (click)="reiniciar()">Trocar de matéria</button>
     </div>
   </section>
@@ -68,7 +81,11 @@
   <div class="area-cartao">
     <p class="contagem" aria-live="polite">
       Cartão {{ indice() + 1 }} de {{ cartoes().length }}
-      · {{ doBanco() ? 'banco de flashcards' : 'gerado agora pela IA' }}
+      @if (rodada() > 1) {
+        · revisando os que você errou
+      } @else {
+        · {{ doBanco() ? 'banco de flashcards' : 'gerado agora pela IA' }}
+      }
     </p>
 
     <button type="button" class="cartao-app carta" [class]="classe()" (click)="virar()">
