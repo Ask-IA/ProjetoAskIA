@@ -186,6 +186,9 @@
           <div><dt>Simulados entregues</dt><dd>{{ m.simulados.total }}</dd></div>
           <div><dt>Acerto médio</dt><dd>{{ m.simulados.percentualMedio !== null ? (m.simulados.percentualMedio | number: '1.0-0') + '%' : '—' }}</dd></div>
           <div><dt>Tempo médio por questão</dt><dd>{{ m.simulados.tempoMedioPorQuestaoSegundos !== null ? tempo(m.simulados.tempoMedioPorQuestaoSegundos) : '—' }}</dd></div>
+          @if (m.simulados.tempoMedioPorQuestaoComAdicionalSegundos !== null) {
+            <div><dt>Com tempo adicional</dt><dd>{{ tempo(m.simulados.tempoMedioPorQuestaoComAdicionalSegundos) }}</dd></div>
+          }
         </dl>
         @if (m.simulados.porArea.length > 0) {
           <h3 class="subtitulo">Acerto por área (todos os simulados)</h3>

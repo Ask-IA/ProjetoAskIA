@@ -38,7 +38,8 @@ public final class MetricasCalculo {
 
     /** Um simulado ENTREGUE. */
     public record Simulado(long id, String prova, int acertos, int validas, int totalQuestoes, int duracaoSegundos,
-                           int limiteSegundos, LocalDateTime entregueEm, List<CorrecaoSimulado.AcertoArea> porArea) {
+                           int limiteSegundos, boolean tempoAdicional, LocalDateTime entregueEm,
+                           List<CorrecaoSimulado.AcertoArea> porArea) {
     }
 
     private static final int NOTAS_NO_GRAFICO = 10;
@@ -126,7 +127,7 @@ public final class MetricasCalculo {
 
     public static SimuladosDTO simulados(List<Simulado> simulados) {
         if (simulados.isEmpty()) {
-            return new SimuladosDTO(0, null, null, null, List.of());
+            return new SimuladosDTO(0, null, null, null, null, List.of());
         }
         Simulado u = simulados.get(0);
         SimuladoResumoDTO ultimo = new SimuladoResumoDTO(u.id(), u.prova(), u.acertos(), u.validas(), u.totalQuestoes(),
@@ -134,9 +135,6 @@ public final class MetricasCalculo {
 
         int acertos = simulados.stream().mapToInt(Simulado::acertos).sum();
         int validas = simulados.stream().mapToInt(Simulado::validas).sum();
-        int questoes = simulados.stream().mapToInt(Simulado::totalQuestoes).sum();
-        // Simulado entregue dias depois do limite distorceria a média: conta no máximo o tempo oficial.
-        long tempo = simulados.stream().mapToLong(s -> Math.min(s.duracaoSegundos(), s.limiteSegundos())).sum();
 
         Map<String, int[]> areas = new LinkedHashMap<>();
         for (String area : ORDEM_DAS_AREAS) areas.put(area, new int[2]);
@@ -155,7 +153,21 @@ public final class MetricasCalculo {
 
         return new SimuladosDTO(simulados.size(), ultimo,
                 validas == 0 ? null : acertos * 100.0 / validas,
-                questoes == 0 ? null : (int) Math.round((double) tempo / questoes),
+                tempoMedioPorQuestao(simulados, false),
+                tempoMedioPorQuestao(simulados, true),
                 porArea);
+    }
+
+    /**
+     * Tempo médio por questão, separado por com/sem tempo adicional: quem tem 40 s a mais por
+     * questão naturalmente usa mais tempo, e misturar os dois casos faria a média não dizer nada.
+     * Simulado entregue dias depois do limite distorceria a média: conta no máximo o limite.
+     */
+    private static Integer tempoMedioPorQuestao(List<Simulado> simulados, boolean comTempoAdicional) {
+        List<Simulado> doTipo = simulados.stream().filter(s -> s.tempoAdicional() == comTempoAdicional).toList();
+        int questoes = doTipo.stream().mapToInt(Simulado::totalQuestoes).sum();
+        if (questoes == 0) return null;
+        long tempo = doTipo.stream().mapToLong(s -> Math.min(s.duracaoSegundos(), s.limiteSegundos())).sum();
+        return (int) Math.round((double) tempo / questoes);
     }
 }

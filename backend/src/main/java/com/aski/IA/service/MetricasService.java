@@ -70,7 +70,8 @@ public class MetricasService {
                 .map(s -> new MetricasCalculo.Simulado(s.getId(), SimuladoService.descrever(s),
                         s.getAcertos() == null ? 0 : s.getAcertos(), s.getValidas() == null ? 0 : s.getValidas(),
                         s.getTotalQuestoes(), s.getDuracaoSegundos() == null ? 0 : s.getDuracaoSegundos(),
-                        s.getLimiteSegundos(), s.getEntregueEm(), SimuladoService.acertosPorArea(s)))
+                        s.getLimiteSegundos(), SimuladoService.comTempoAdicional(s), s.getEntregueEm(),
+                        SimuladoService.acertosPorArea(s)))
                 .toList();
 
         return new MetricasProgressoDTO(MetricasCalculo.quiz(rodadas, tendencia),

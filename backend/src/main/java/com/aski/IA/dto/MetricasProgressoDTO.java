@@ -54,8 +54,14 @@ public record MetricasProgressoDTO(QuizDTO quiz, RedacaoDTO redacao, SimuladosDT
      * @param tempoMedioPorQuestaoSegundos tempo real (medido no servidor) ÷ questões do simulado
      * @param porArea                      acertos somados por área do ENEM
      */
+    /**
+     * @param tempoMedioPorQuestaoSegundos              média dos simulados SEM tempo adicional
+     * @param tempoMedioPorQuestaoComAdicionalSegundos  média dos simulados COM tempo adicional
+     *                                                  (null se o aluno nunca usou)
+     */
     public record SimuladosDTO(int total, SimuladoResumoDTO ultimo, Double percentualMedio,
-                               Integer tempoMedioPorQuestaoSegundos, List<AreaDTO> porArea) {
+                               Integer tempoMedioPorQuestaoSegundos, Integer tempoMedioPorQuestaoComAdicionalSegundos,
+                               List<AreaDTO> porArea) {
     }
 
     public record SimuladoResumoDTO(long id, String prova, int acertos, int validas, int totalQuestoes,

@@ -80,9 +80,9 @@ class MetricasCalculoTest {
     @Test
     void simuladosSomamAreasEMarcamTempo() {
         List<Simulado> simulados = List.of(
-                new Simulado(2, "ENEM 2023 · 2º dia", 30, 44, 45, 9000, 8100, AGORA,
+                new Simulado(2, "ENEM 2023 · 2º dia", 30, 44, 45, 9000, 8100, false, AGORA,
                         List.of(new CorrecaoSimulado.AcertoArea("matematica", 30, 44))),
-                new Simulado(1, "ENEM 2022 · 2º dia", 50, 90, 90, 16000, 18000, AGORA.minusDays(7),
+                new Simulado(1, "ENEM 2022 · 2º dia", 50, 90, 90, 16000, 18000, false, AGORA.minusDays(7),
                         List.of(new CorrecaoSimulado.AcertoArea("natureza", 20, 45),
                                 new CorrecaoSimulado.AcertoArea("matematica", 30, 45))));
         SimuladosDTO s = MetricasCalculo.simulados(simulados);
@@ -91,8 +91,20 @@ class MetricasCalculoTest {
         assertFalse(s.ultimo().dentroDoTempo()); // 9000 s > 8100 s
         assertEquals(80 * 100.0 / 134, s.percentualMedio(), 0.001);
         assertEquals(179, s.tempoMedioPorQuestaoSegundos()); // (8100 limitado + 16000) / 135
+        assertNull(s.tempoMedioPorQuestaoComAdicionalSegundos()); // nenhum com tempo adicional
         assertEquals("natureza", s.porArea().get(0).area()); // ordem oficial da prova
         assertEquals(60, s.porArea().get(1).acertos());
         assertTrue(s.porArea().stream().noneMatch(a -> a.area().equals("linguagens")));
+    }
+
+    @Test
+    void tempoMedioSeparaQuemTemTempoAdicional() {
+        List<Simulado> simulados = List.of(
+                new Simulado(2, "ENEM 2023 · Matemática", 30, 45, 45, 9900, 9900, true, AGORA, List.of()),
+                new Simulado(1, "ENEM 2022 · Matemática", 30, 45, 45, 7200, 8100, false, AGORA.minusDays(1), List.of()));
+        SimuladosDTO s = MetricasCalculo.simulados(simulados);
+
+        assertEquals(160, s.tempoMedioPorQuestaoSegundos());              // 7200 / 45
+        assertEquals(220, s.tempoMedioPorQuestaoComAdicionalSegundos());  // 9900 / 45
     }
 }

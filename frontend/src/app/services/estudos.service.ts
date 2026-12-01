@@ -123,7 +123,10 @@ export interface MetricasSimulados {
     duracaoSegundos: number; dentroDoTempo: boolean; entregueEm: string;
   } | null;
   percentualMedio: number | null;
+  /** Média dos simulados SEM tempo adicional. */
   tempoMedioPorQuestaoSegundos: number | null;
+  /** Média dos simulados COM tempo adicional (null se o aluno nunca usou). */
+  tempoMedioPorQuestaoComAdicionalSegundos: number | null;
   porArea: { area: string; acertos: number; validas: number; percentual: number }[];
 }
 
