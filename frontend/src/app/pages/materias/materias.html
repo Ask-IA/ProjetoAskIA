@@ -109,11 +109,11 @@
           }
           <button type="button" class="btn-contorno" (click)="temporizador.encerrar()"
                   [disabled]="!temporizador.ativo()">
-            Encerrar
+            Encerrar e salvar
           </button>
         </div>
         <p class="explica-temporizador">
-          Pode trocar de tela: a contagem continua. Encerrar salva o tempo no Cronograma (a partir de 1 min).
+          Pode trocar de tela: a contagem continua. O tempo vai para o Cronograma (a partir de 1 min), e dá para desfazer.
         </p>
       </div>
     } @else if (!carregando()) {

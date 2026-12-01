@@ -16,7 +16,9 @@
 //   de Matérias (por exemplo, para tirar uma dúvida no Ask IA) parava a contagem
 //   e perdia os minutos. Esta tela agora só mostra e comanda o serviço;
 // - "Zerar" virou "Encerrar": registra o tempo estudado no Cronograma, com
-//   "Desfazer" por 5 s (o aviso aparece no layout, em qualquer tela);
+//   "Desfazer" por 5 s (o aviso aparece no layout, em qualquer tela). O rótulo
+//   "Encerrar e salvar" diz a consequência — sem pop-up de confirmação, porque
+//   a ação é de rotina e tem "Desfazer";
 // - cada tópico tem "Tirar dúvida", que abre o Ask IA com a pergunta pronta.
 //   Matérias deixa de ser uma lista solta e vira a porta de entrada do produto.
 
