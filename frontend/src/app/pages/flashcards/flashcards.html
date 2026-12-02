@@ -44,12 +44,17 @@
 } @else if (terminou()) {
   <section class="cartao-app resumo">
     <h2>
-      @if (rodada() > 1 && errados().length === 0) {
+      @if (interrompida()) {
+        Rodada interrompida
+      } @else if (rodada() > 1 && errados().length === 0) {
         Você acertou todos!
       } @else {
         Revisão concluída
       }
     </h2>
+    @if (interrompida()) {
+      <p class="detalhe">Você respondeu {{ respondidos() }} de {{ cartoes().length }} {{ cartoes().length === 1 ? 'cartão' : 'cartões' }}.</p>
+    }
     <p class="placar">
       <span class="placar-item acerto"><app-icone nome="check" [tamanho]="18" /> {{ acertos() }} {{ acertos() === 1 ? 'acerto' : 'acertos' }}</span>
       <span class="placar-item erro"><app-icone nome="x" [tamanho]="18" /> {{ errados().length }} {{ errados().length === 1 ? 'erro' : 'erros' }}</span>
@@ -83,14 +88,17 @@
   </section>
 } @else if (atual(); as cartao) {
   <div class="area-cartao">
-    <p class="contagem" aria-live="polite">
-      Cartão {{ indice() + 1 }} de {{ cartoes().length }}
-      @if (rodada() > 1) {
-        · revisando os que você errou
-      } @else {
-        · {{ doBanco() ? 'banco de flashcards' : 'gerado agora pela IA' }}
-      }
-    </p>
+    <div class="topo-cartao">
+      <p class="contagem" aria-live="polite">
+        Cartão {{ indice() + 1 }} de {{ cartoes().length }}
+        @if (rodada() > 1) {
+          · revisando os que você errou
+        } @else {
+          · {{ doBanco() ? 'banco de flashcards' : 'gerado agora pela IA' }}
+        }
+      </p>
+      <button type="button" class="link-acao parar" (click)="parar()">Parar aqui</button>
+    </div>
 
     <button type="button" class="cartao-app carta" [class]="classe()" (click)="virar()">
       <span class="carta-topo">

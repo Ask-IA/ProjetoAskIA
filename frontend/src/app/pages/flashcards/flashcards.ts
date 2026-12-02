@@ -59,6 +59,9 @@ export class Flashcards implements OnInit {
   terminou = signal(false);
   /** 1 = lote completo; 2 em diante = só os cartões errados na rodada anterior. */
   rodada = signal(1);
+  /** O aluno parou antes do último cartão ("Parar aqui"): o resumo conta só o que respondeu. */
+  interrompida = signal(false);
+  respondidos = computed(() => this.acertos() + this.errados().length);
 
   atual = computed<Flashcard | null>(() => this.cartoes()[this.indice()] ?? null);
   area = computed(() => areaDaMateria(this.atual()?.materia));
@@ -98,6 +101,7 @@ export class Flashcards implements OnInit {
         this.acertos.set(0);
         this.errados.set([]);
         this.terminou.set(false);
+        this.interrompida.set(false);
       },
       error: () => {
         this.gerando.set(false);
@@ -128,6 +132,7 @@ export class Flashcards implements OnInit {
         this.acertos.set(0);
         this.errados.set([]);
         this.terminou.set(false);
+        this.interrompida.set(false);
       },
       error: () => {
         this.gerando.set(false);
@@ -164,6 +169,22 @@ export class Flashcards implements OnInit {
     this.acertos.set(0);
     this.errados.set([]);
     this.terminou.set(false);
+    this.interrompida.set(false);
+  }
+
+  /**
+   * "Parar aqui": encerra a rodada no meio e vai para o resumo com o que já foi respondido
+   * (dali dá para revisar os errados, gerar outro lote ou trocar de matéria). Antes o único
+   * jeito de sair era responder todos os cartões ou sair da tela.
+   * Sem nenhum cartão respondido não há o que resumir: volta direto para a escolha da matéria.
+   */
+  parar(): void {
+    if (this.respondidos() === 0) {
+      this.reiniciar();
+      return;
+    }
+    this.interrompida.set(true);
+    this.terminou.set(true);
   }
 
   reiniciar(): void {

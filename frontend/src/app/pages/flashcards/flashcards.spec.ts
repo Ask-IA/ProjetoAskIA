@@ -61,4 +61,38 @@ describe('Flashcards (tela)', () => {
     expect(el.querySelector('.msg-erro-app')).toBeNull();
     expect(el.textContent).toContain('Cartão 1 de 2');
   });
+
+  it('"Parar aqui" no meio da rodada vai para o resumo com o que foi respondido', () => {
+    const { fixture, tela, el } = montar();
+    tela.gerar();
+    tela.virar();
+    tela.responder(false); // errou o 1º cartão; ainda falta o 2º
+    fixture.detectChanges();
+
+    botao(el, 'Parar aqui')!.click();
+    fixture.detectChanges();
+
+    expect(el.querySelector('h2')?.textContent).toContain('Rodada interrompida');
+    expect(el.textContent).toContain('Você respondeu 1 de 2 cartões');
+    expect(botao(el, 'Revisar o cartão que errei')).toBeDefined();
+
+    // revisar os errados começa uma rodada normal (não "interrompida")
+    tela.revisarErrados();
+    tela.virar();
+    tela.responder(true);
+    fixture.detectChanges();
+    expect(el.querySelector('h2')?.textContent).toContain('Você acertou todos!');
+  });
+
+  it('"Parar aqui" sem responder nenhum cartão volta para a escolha da matéria', () => {
+    const { fixture, tela, el } = montar();
+    tela.gerar();
+    fixture.detectChanges();
+
+    botao(el, 'Parar aqui')!.click();
+    fixture.detectChanges();
+
+    expect(el.querySelector('#flashcards-materia')).not.toBeNull();
+    expect(el.querySelector('h2')).toBeNull();
+  });
 });
