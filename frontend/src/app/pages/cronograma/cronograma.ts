@@ -4,7 +4,7 @@
 // Listas e campos em signals (app zoneless): sem isso, o que vem do backend
 // não aparecia até um clique qualquer, e os campos não limpavam depois de salvar.
 //
-// Remover meta tem "Desfazer" por 5 s, como os tópicos em Matérias.
+// Remover meta tem "Desfazer" por 10 s (PRAZO_DESFAZER_MS), como os tópicos em Matérias.
 
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -14,6 +14,7 @@ import {
 } from '../../services/estudos.service';
 import { areaDaMateria, classeArea } from '../../core/areas';
 import { Icone } from '../../shared/icone';
+import { PRAZO_DESFAZER_MS } from '../../services/temporizador.service';
 
 @Component({
   selector: 'app-cronograma',
@@ -117,7 +118,7 @@ export class Cronograma implements OnInit, OnDestroy {
   removerMeta(meta: Meta): void {
     this.confirmarRemocao();
     this.metaRemovendo.set(meta);
-    this.temporizadorRemocao = setTimeout(() => this.confirmarRemocao(), 5000);
+    this.temporizadorRemocao = setTimeout(() => this.confirmarRemocao(), PRAZO_DESFAZER_MS);
   }
 
   desfazerRemocao(): void {

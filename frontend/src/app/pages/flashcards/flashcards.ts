@@ -40,6 +40,13 @@ export class Flashcards implements OnInit {
 
   cartoes = signal<Flashcard[]>([]);
   gerando = signal(false);
+  /** Erro ao carregar as matérias: sem elas não há o que escolher, então a tela mostra só isso. */
+  erroMaterias = signal('');
+  /**
+   * Erro ao gerar ou buscar no banco. Aparece ACIMA da tela, que continua com os botões:
+   * antes ele escondia o seletor, e o aluno ficava preso lendo "tente gerar com a IA"
+   * sem o botão para gerar (só saía recarregando a página).
+   */
   erro = signal('');
 
   /** true = este lote veio do banco curado (sem IA), não foi gerado agora. */
@@ -69,7 +76,7 @@ export class Flashcards implements OnInit {
       },
       error: () => {
         this.carregandoMaterias.set(false);
-        this.erro.set('Não foi possível carregar suas matérias.');
+        this.erroMaterias.set('Não foi possível carregar suas matérias.');
       },
     });
   }
@@ -160,6 +167,7 @@ export class Flashcards implements OnInit {
   }
 
   reiniciar(): void {
+    this.erro.set('');
     this.cartoes.set([]);
     this.terminou.set(false);
     this.materiaEscolhida.set(null);

@@ -3,10 +3,14 @@
 <h1 class="pagina-titulo">Flashcards</h1>
 <p class="pagina-sub">Escolha uma matéria, tente lembrar a resposta antes de virar o cartão e diga se acertou.</p>
 
+@if (erro() && !gerando()) {
+  <p class="msg-erro-app" role="alert">{{ erro() }}</p>
+}
+
 @if (carregandoMaterias()) {
   <p class="aviso">Carregando suas matérias…</p>
-} @else if (erro() && cartoes().length === 0) {
-  <p class="msg-erro-app">{{ erro() }}</p>
+} @else if (erroMaterias()) {
+  <p class="msg-erro-app">{{ erroMaterias() }}</p>
 } @else if (cartoes().length === 0 && !gerando() && materias().length === 0) {
   <section class="cartao-app inicio">
     <p class="detalhe">Cadastre uma matéria antes de gerar flashcards.</p>
