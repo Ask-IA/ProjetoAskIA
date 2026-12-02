@@ -22,6 +22,7 @@ import {
   relogio, tempoPorExtenso, urlDaImagem,
 } from '../../services/provas.service';
 import { Icone } from '../../shared/icone';
+import { ConfirmacaoService } from '../../shared/confirmacao/confirmacao.service';
 
 type Estado = 'carregando' | 'fazendo' | 'entregando' | 'resultado' | 'erro';
 type FiltroResultado = 'todas' | 'erradas' | 'brancas';
@@ -40,6 +41,7 @@ const ALERTA_SEGUNDOS = 10 * 60;
 })
 export class SimuladoPagina implements OnInit {
   private provas = inject(ProvasService);
+  private confirmacao = inject(ConfirmacaoService);
   private rota = inject(ActivatedRoute);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
@@ -170,15 +172,24 @@ export class SimuladoPagina implements OnInit {
 
   // ---------- entregando ----------
 
-  entregar(automatica = false): void {
+  async entregar(automatica = false): Promise<void> {
     const s = this.simulado();
     if (!s || this.estado() !== 'fazendo') return;
-    if (!automatica) {
+    if (automatica) {
+      // O tempo acabou com a pergunta "Entregar?" ou "Desistir?" aberta: ela perde o sentido.
+      this.confirmacao.cancelar();
+    } else {
       const brancas = this.emBranco();
-      const pergunta = brancas > 0
-        ? `Você deixou ${brancas} ${brancas === 1 ? 'questão' : 'questões'} em branco. Entregar mesmo assim?`
-        : 'Entregar o simulado agora?';
-      if (!confirm(pergunta)) return;
+      const confirmou = await this.confirmacao.perguntar({
+        titulo: 'Entregar o simulado?',
+        texto: brancas > 0
+          ? `Você deixou ${brancas} ${brancas === 1 ? 'questão' : 'questões'} em branco. Depois de entregar, não dá para mudar as respostas.`
+          : 'Depois de entregar, não dá para mudar as respostas.',
+        confirmar: 'Entregar',
+        cancelar: 'Continuar fazendo',
+      });
+      // Enquanto a pergunta estava aberta, o tempo pode ter acabado (entrega automática).
+      if (!confirmou || this.estado() !== 'fazendo') return;
     }
     this.estado.set('entregando');
     this.provas.entregarSimulado(s.id, this.respostas()).subscribe({
@@ -194,9 +205,17 @@ export class SimuladoPagina implements OnInit {
     });
   }
 
-  desistir(): void {
+  async desistir(): Promise<void> {
     const s = this.simulado();
-    if (!s || !confirm('Desistir deste simulado? Ele não entra no seu histórico.')) return;
+    if (!s) return;
+    const confirmou = await this.confirmacao.perguntar({
+      titulo: 'Desistir deste simulado?',
+      texto: 'Ele não é corrigido e não entra no seu histórico. As respostas marcadas até agora se perdem.',
+      confirmar: 'Desistir',
+      cancelar: 'Continuar fazendo',
+      destrutiva: true,
+    });
+    if (!confirmou || this.estado() !== 'fazendo') return;
     this.provas.abandonarSimulado(s.id).subscribe({
       next: () => {
         apagar(chave(s.id));

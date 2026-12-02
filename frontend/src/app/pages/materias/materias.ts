@@ -28,6 +28,7 @@ import { RouterLink } from '@angular/router';
 import { EstudosService, Materia, Topico } from '../../services/estudos.service';
 import { AreaEnem, NOME_AREA, SUGESTOES_MATERIA, areaDaMateria, classeArea } from '../../core/areas';
 import { Icone } from '../../shared/icone';
+import { ConfirmacaoService } from '../../shared/confirmacao/confirmacao.service';
 import { PRAZO_DESFAZER_MS, TemporizadorService } from '../../services/temporizador.service';
 
 interface RemocaoPendente {
@@ -46,6 +47,7 @@ interface RemocaoPendente {
 export class Materias implements OnInit, OnDestroy {
   private estudos = inject(EstudosService);
   protected temporizador = inject(TemporizadorService);
+  private confirmacao = inject(ConfirmacaoService);
 
   readonly classeArea = classeArea;
   readonly sugestoesMateria = SUGESTOES_MATERIA;
@@ -122,10 +124,14 @@ export class Materias implements OnInit, OnDestroy {
     });
   }
 
-  removerMateria(materia: Materia): void {
-    const confirmou = confirm(
-      `Remover "${materia.nome}"? Isso apaga todos os tópicos, sessões de estudo e metas do cronograma dessa matéria. Não dá para desfazer.`
-    );
+  async removerMateria(materia: Materia): Promise<void> {
+    // Única confirmação de Matérias: é a única ação daqui que não tem "Desfazer".
+    const confirmou = await this.confirmacao.perguntar({
+      titulo: `Remover "${materia.nome}"?`,
+      texto: 'Isso apaga todos os tópicos, sessões de estudo e metas do cronograma dessa matéria. Não dá para desfazer.',
+      confirmar: 'Remover matéria',
+      destrutiva: true,
+    });
     if (!confirmou) return;
 
     this.estudos.removerMateria(materia.id).subscribe({

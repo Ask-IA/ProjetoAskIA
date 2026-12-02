@@ -20,6 +20,7 @@ import {
   descreverProva, tempoPorExtenso,
 } from '../../services/provas.service';
 import { Icone } from '../../shared/icone';
+import { ConfirmacaoService } from '../../shared/confirmacao/confirmacao.service';
 
 /** Mesmo limite do backend (spring.servlet.multipart.max-file-size). */
 const TAMANHO_MAXIMO_MB = 40;
@@ -46,6 +47,7 @@ const TEMPO_ADICIONAL_POR_QUESTAO_SEGUNDOS = TEMPO_ADICIONAL_DIA_SEGUNDOS / 90;
 })
 export class Provas implements OnInit {
   private provas = inject(ProvasService);
+  private confirmacao = inject(ConfirmacaoService);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
 
@@ -253,11 +255,18 @@ export class Provas implements OnInit {
     return area === 'linguagens' ? Math.max(dados.questoes - 5, 0) : dados.questoes;
   }
 
-  iniciar(prova: Prova): void {
+  async iniciar(prova: Prova): Promise<void> {
     if (this.iniciando()) return;
     const { escopo, lingua, tempoAdicional } = this.config();
-    if (this.emAndamento() && !confirm('Você tem um simulado em andamento. Começar este abandona o outro. Continuar?')) {
-      return;
+    if (this.emAndamento()) {
+      const confirmou = await this.confirmacao.perguntar({
+        titulo: 'Você tem um simulado em andamento',
+        texto: 'Começar este abandona o outro: ele não é entregue e não entra no seu histórico.',
+        confirmar: 'Abandonar e começar',
+        cancelar: 'Manter o outro',
+        destrutiva: true,
+      });
+      if (!confirmou || this.iniciando()) return;
     }
     this.iniciando.set(true);
     this.erroAcao.set(null);
@@ -307,8 +316,14 @@ export class Provas implements OnInit {
 
   // ---------- exclusão ----------
 
-  excluir(prova: Prova): void {
-    if (!confirm(`Excluir a prova "${descreverProva(prova)}"? Isso não pode ser desfeito.`)) return;
+  async excluir(prova: Prova): Promise<void> {
+    const confirmou = await this.confirmacao.perguntar({
+      titulo: 'Excluir esta prova?',
+      texto: `"${descreverProva(prova)}" sai da lista de provas. Isso não pode ser desfeito.`,
+      confirmar: 'Excluir prova',
+      destrutiva: true,
+    });
+    if (!confirmou) return;
     this.provas.excluir(prova.id).subscribe({
       next: () => this.lista.update(l => l.filter(p => p.id !== prova.id)),
       error: (erro: HttpErrorResponse) =>
