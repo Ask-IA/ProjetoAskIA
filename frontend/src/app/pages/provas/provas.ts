@@ -76,6 +76,8 @@ export class Provas implements OnInit {
   enviando = signal(false);
   erroEnvio = signal('');
   avisoEnvio = signal('');
+  /** Ano e dia vieram do nome do arquivo do INEP (aparece um aviso para o aluno conferir). */
+  preenchidoPeloNome = signal<{ ano: number; dia: DiaProva } | null>(null);
 
   podeEnviar = computed(() => !!this.arquivo() && !!this.ano() && !this.enviando());
 
@@ -133,9 +135,27 @@ export class Provas implements OnInit {
       entrada.value = '';
       return;
     }
-    if (alvo === 'prova') this.arquivo.set(arquivo);
+    if (alvo === 'prova') {
+      this.arquivo.set(arquivo);
+      this.preencherPeloNome(arquivo);
+    }
     else if (alvo === 'gabarito') this.gabarito.set(arquivo);
     else this.novoGabarito.set(arquivo);
+  }
+
+  /**
+   * O INEP publica o caderno com um nome fixo: 2023_PV_impresso_D2_CD7.pdf (ano, dia, caderno).
+   * Se o nome bater EXATAMENTE com esse padrão, ano e dia são preenchidos — antes o ano
+   * começava no ano passado e era fácil enviar uma prova de 2023 rotulada como 2025.
+   * Qualquer outro nome (renomeado, baixado de outro site) não mexe em nada: melhor não
+   * preencher do que adivinhar errado. O aluno ainda pode corrigir os dois campos.
+   */
+  private preencherPeloNome(arquivo: File | null): void {
+    const lido = arquivo ? lerNomeDoInep(arquivo.name, this.anoAtual) : null;
+    this.preenchidoPeloNome.set(lido);
+    if (!lido) return;
+    this.ano.set(lido.ano);
+    this.dia.set(lido.dia);
   }
 
   enviar(): void {
@@ -160,6 +180,7 @@ export class Provas implements OnInit {
         this.gabarito.set(null);
         this.gabaritoTexto.set('');
         this.caderno.set('');
+        this.preenchidoPeloNome.set(null);
         this.mostrarForm.set(false);
         this.acompanharProcessamento();
       },
@@ -347,6 +368,23 @@ export class Provas implements OnInit {
 }
 
 /** O backend responde erros como { message } (GlobalExceptionHandler). */
+/** Nome do caderno de questões como o INEP publica: ano, "PV" (prova), dia (D1/D2) e caderno (CDn). */
+const PADRAO_NOME_INEP = /^(\d{4})_PV_impresso_D([12])_CD(\d{1,2})\.pdf$/;
+/** Primeiro ENEM no formato de dois dias com 180 questões. */
+const PRIMEIRO_ANO_ENEM = 2009;
+
+/**
+ * "2023_PV_impresso_D2_CD7.pdf" → { ano: 2023, dia: 'EXATAS' }. Qualquer nome fora do padrão
+ * exato (ou com ano impossível) → null.
+ */
+export function lerNomeDoInep(nome: string, anoAtual: number): { ano: number; dia: DiaProva } | null {
+  const partes = PADRAO_NOME_INEP.exec(nome);
+  if (!partes) return null;
+  const ano = Number(partes[1]);
+  if (ano < PRIMEIRO_ANO_ENEM || ano > anoAtual) return null;
+  return { ano, dia: partes[2] === '1' ? 'HUMANAS' : 'EXATAS' };
+}
+
 function mensagemDe(erro: HttpErrorResponse, padrao: string): string {
   if (erro.status === 413) return 'O arquivo passou do tamanho máximo permitido (40 MB).';
   const mensagem = erro.error?.message;

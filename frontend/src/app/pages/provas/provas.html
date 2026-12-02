@@ -69,6 +69,12 @@
         <input id="prova-arquivo" name="arquivo" type="file" accept="application/pdf,.pdf" required
                (change)="escolherArquivo($event, 'prova')" />
         <small class="dica">Até 40 MB. PDF escaneado (só imagem) não funciona: o texto precisa ser selecionável.</small>
+        @if (preenchidoPeloNome(); as lido) {
+          <small class="dica" role="status">
+            Pelo nome do arquivo do INEP: ENEM {{ lido.ano }}, {{ lido.dia === 'HUMANAS' ? '1º dia' : '2º dia' }}.
+            Ano e dia foram preenchidos acima — confira.
+          </small>
+        }
       </div>
 
       <div class="campo-app">
