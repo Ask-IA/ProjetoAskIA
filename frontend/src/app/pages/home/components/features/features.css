@@ -73,11 +73,10 @@
 .bolinha.ativa span { width: 20px; background: var(--texto); }
 
 @media (min-width: 1024px) {
-  /* 3 colunas: Ask IA (2 colunas) + 7 cartões = 9 células = 3 linhas cheias. Com 4 colunas
-     sobrava um cartão sozinho na última linha. Quando entrar o cartão de Redação (8), voltar
-     a 4 colunas com o Ask IA ocupando 2 colunas × 2 linhas (4 + 8 = 12 células). */
-  .grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 48px; }
-  .cartao-ask { display: grid; grid-column: span 2; grid-template-columns: minmax(0, 1fr) 250px; gap: 24px; min-height: 236px; padding: 26px 28px; }
+  /* 4 colunas: Ask IA ocupando 2 colunas × 2 linhas + 8 cartões = 12 células = 3 linhas
+     cheias. Se o número de cartões mudar, refazer a conta para não sobrar cartão sozinho. */
+  .grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 48px; }
+  .cartao-ask { display: grid; grid-column: span 2; grid-row: span 2; grid-template-columns: minmax(0, 1fr) 250px; gap: 24px; min-height: 236px; padding: 26px 28px; }
   .ask-texto .link-acao { margin-top: auto; }
   .ask-demo { align-self: center; }
   .ask-demo .so-computador { display: grid; }

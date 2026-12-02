@@ -23,8 +23,8 @@ export class Features {
    * cartão próprio, maior, porque é o produto; as outras vêm aqui.
    *
    * 02/12: entrou Provas; Matérias e Flashcards ganharam o que fazem hoje ("Tirar dúvida",
-   * temporizador, cartões dos tópicos pendentes, revisar os errados). Redação fica de fora
-   * por enquanto: o texto do cartão depende de confirmar o que a correção devolve.
+   * temporizador, cartões dos tópicos pendentes, revisar os errados). Redação entrou depois de
+   * confirmado que a correção devolve, em cada competência, o que melhorar.
    * Regra: só prometer o que existe — nada de revisão espaçada nem nota TRI.
    *
    * Antes esta seção prometia "Trilhas Personalizadas", "Tutor Virtual 24/7" e
@@ -61,6 +61,12 @@ export class Features {
       titulo: 'Quiz IA',
       descricao: 'Escolha a matéria e responda questões, com a correção e o porquê de cada resposta na hora.',
       exemplo: 'Ex.: 5 questões de Matemática · 4 de 5',
+    },
+    {
+      icone: 'redacao',
+      titulo: 'Redação',
+      descricao: 'Escreva sua redação e receba uma nota estimada nas 5 competências do ENEM, com o que melhorar em cada uma.',
+      exemplo: 'Ex.: nota estimada 760 · Competência 3',
     },
     {
       icone: 'prova',
