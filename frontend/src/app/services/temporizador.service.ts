@@ -20,7 +20,7 @@
 // - menos de 1 minuto: não registra (o backend recusa 0 minuto, e quase
 //   sempre é um "comecei sem querer");
 // - 1 minuto ou mais: avisa "X min registrados · Desfazer" e só envia ao
-//   backend depois de 5 s. O envio é atrasado porque não existe
+//   backend depois de 10 s. O envio é atrasado porque não existe
 //   DELETE /api/sessoes — desfazer depois de enviado não seria possível.
 //   É o mesmo padrão da remoção de tópico em Matérias.
 // - completou os 25 min com o app aberto: registra do mesmo jeito.
@@ -45,7 +45,11 @@ import { Observable, catchError, forkJoin, map, of, tap } from 'rxjs';
 import { EstudosService } from './estudos.service';
 
 export const DURACAO_MS = 25 * 60 * 1000;
-const PRAZO_DESFAZER_MS = 5000;
+/**
+ * Prazo do "Desfazer". Era 5 s; no teste de 01/12, 5 s se mostrou curto para achar o botão
+ * e decidir. O mesmo prazo vale para remover tópico em Matérias.
+ */
+export const PRAZO_DESFAZER_MS = 10_000;
 const DURACAO_AVISO_MS = 4000;
 /** Estado salvo há mais tempo que isso é esquecido: não dá para saber o que aconteceu. */
 const VALIDADE_MS = 12 * 60 * 60 * 1000;

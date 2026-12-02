@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DURACAO_MS, TemporizadorService } from './temporizador.service';
+import { DURACAO_MS, PRAZO_DESFAZER_MS, TemporizadorService } from './temporizador.service';
 import { environment } from '../../environments/environment';
 
 const API_SESSOES = `${environment.apiUrl}/api/sessoes`;
@@ -58,7 +58,11 @@ describe('TemporizadorService', () => {
     expect(service.registroPendente()).toEqual({ materia: MATEMATICA, minutos: 14 });
     http.expectNone(API_SESSOES);
 
+    // Aos 5 s ainda dá para desfazer: nada foi enviado.
     vi.advanceTimersByTime(5000);
+    http.expectNone(API_SESSOES);
+    vi.advanceTimersByTime(PRAZO_DESFAZER_MS - 5000);
+
     const req = http.expectOne(API_SESSOES);
     expect(req.request.body).toEqual({ materiaId: 3, minutos: 14, anotacoes: 'Temporizador' });
     req.flush({ id: 1, materiaId: 3, minutos: 14 });
@@ -69,7 +73,7 @@ describe('TemporizadorService', () => {
     vi.advanceTimersByTime(14 * MINUTO);
     service.encerrar();
     service.desfazerRegistro();
-    vi.advanceTimersByTime(10_000);
+    vi.advanceTimersByTime(PRAZO_DESFAZER_MS + 5000);
     http.expectNone(API_SESSOES);
   });
 
@@ -78,7 +82,7 @@ describe('TemporizadorService', () => {
     vi.advanceTimersByTime(25_000);
     service.encerrar();
     expect(service.registroPendente()).toBeNull();
-    vi.advanceTimersByTime(10_000);
+    vi.advanceTimersByTime(PRAZO_DESFAZER_MS + 5000);
     http.expectNone(API_SESSOES);
   });
 
@@ -87,7 +91,7 @@ describe('TemporizadorService', () => {
     vi.advanceTimersByTime(DURACAO_MS);
     expect(service.ativo()).toBe(false);
     expect(service.registroPendente()).toEqual({ materia: MATEMATICA, minutos: 25 });
-    vi.advanceTimersByTime(5000);
+    vi.advanceTimersByTime(PRAZO_DESFAZER_MS);
     http.expectOne(API_SESSOES).flush({});
   });
 
@@ -148,7 +152,7 @@ describe('TemporizadorService', () => {
     vi.advanceTimersByTime(5 * MINUTO);
     service.materiaRemovida(MATEMATICA.id);
     expect(service.ativo()).toBe(false);
-    vi.advanceTimersByTime(10_000);
+    vi.advanceTimersByTime(PRAZO_DESFAZER_MS + 5000);
     http.expectNone(API_SESSOES);
   });
 
@@ -177,7 +181,7 @@ describe('TemporizadorService', () => {
     const pendentes = [service.registroPendente(), abaB.registroPendente()].filter(r => r !== null);
     expect(pendentes.length).toBe(1);
 
-    vi.advanceTimersByTime(5000);
+    vi.advanceTimersByTime(PRAZO_DESFAZER_MS);
     http.expectOne(API_SESSOES).flush({});
   });
 

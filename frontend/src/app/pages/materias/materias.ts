@@ -7,7 +7,7 @@
 //
 // Mudanças de 24/09:
 // - cor da matéria = cor da ÁREA do ENEM, sempre com o nome da área escrito;
-// - remover tópico tem "Desfazer" por 5 s (toque acidental é comum no celular);
+// - remover tópico tem "Desfazer" por 10 s (toque acidental é comum no celular);
 // - quando o temporizador termina, oferece registrar a sessão no Cronograma.
 //   Antes os 25 minutos se perdiam e o aluno tinha de digitar de novo lá.
 //
@@ -16,7 +16,7 @@
 //   de Matérias (por exemplo, para tirar uma dúvida no Ask IA) parava a contagem
 //   e perdia os minutos. Esta tela agora só mostra e comanda o serviço;
 // - "Zerar" virou "Encerrar": registra o tempo estudado no Cronograma, com
-//   "Desfazer" por 5 s (o aviso aparece no layout, em qualquer tela). O rótulo
+//   "Desfazer" por 10 s (o aviso aparece no layout, em qualquer tela). O rótulo
 //   "Encerrar e salvar" diz a consequência — sem pop-up de confirmação, porque
 //   a ação é de rotina e tem "Desfazer";
 // - cada tópico tem "Tirar dúvida", que abre o Ask IA com a pergunta pronta.
@@ -28,7 +28,7 @@ import { RouterLink } from '@angular/router';
 import { EstudosService, Materia, Topico } from '../../services/estudos.service';
 import { AreaEnem, NOME_AREA, SUGESTOES_MATERIA, areaDaMateria, classeArea } from '../../core/areas';
 import { Icone } from '../../shared/icone';
-import { TemporizadorService } from '../../services/temporizador.service';
+import { PRAZO_DESFAZER_MS, TemporizadorService } from '../../services/temporizador.service';
 
 interface RemocaoPendente {
   materiaId: number;
@@ -173,7 +173,7 @@ export class Materias implements OnInit, OnDestroy {
     if (!materia) return;
     this.confirmarRemocao(); // se já havia outra pendente, ela vale agora
     this.removendo.set({ materiaId: materia.id, topico });
-    this.temporizadorRemocao = setTimeout(() => this.confirmarRemocao(), 5000);
+    this.temporizadorRemocao = setTimeout(() => this.confirmarRemocao(), PRAZO_DESFAZER_MS);
   }
 
   desfazerRemocao(): void {
