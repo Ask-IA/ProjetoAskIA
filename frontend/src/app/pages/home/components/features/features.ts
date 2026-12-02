@@ -20,7 +20,12 @@ export class Features {
 
   /**
    * As seções REAIS do produto — as mesmas do menu do app. O Ask IA tem um
-   * cartão próprio, maior, porque é o produto; as outras seis vêm aqui.
+   * cartão próprio, maior, porque é o produto; as outras vêm aqui.
+   *
+   * 02/12: entrou Provas; Matérias e Flashcards ganharam o que fazem hoje ("Tirar dúvida",
+   * temporizador, cartões dos tópicos pendentes, revisar os errados). Redação fica de fora
+   * por enquanto: o texto do cartão depende de confirmar o que a correção devolve.
+   * Regra: só prometer o que existe — nada de revisão espaçada nem nota TRI.
    *
    * Antes esta seção prometia "Trilhas Personalizadas", "Tutor Virtual 24/7" e
    * "Simulados Adaptativos", que não existem como funcionalidade. Prometer o que
@@ -30,14 +35,14 @@ export class Features {
     {
       icone: 'painel',
       titulo: 'Painel',
-      descricao: 'Seu resumo do dia: ofensiva, cartões para revisar, tempo da semana e onde focar agora.',
+      descricao: 'Seu resumo do dia: ofensiva, atalhos para revisar com a IA, tempo da semana e onde focar agora.',
       exemplo: 'Ex.: 5 dias seguidos · 3 h 20 na semana',
     },
     {
       icone: 'materias',
       titulo: 'Matérias',
-      descricao: 'Cadastre suas matérias, quebre cada uma em tópicos e vá marcando o que já domina.',
-      exemplo: 'Ex.: Matemática › Função afim, concluído',
+      descricao: 'Cadastre matérias e tópicos, marque o que já concluiu e tire a dúvida de qualquer tópico no Ask IA. O temporizador de 25 min segue contando em qualquer tela.',
+      exemplo: 'Ex.: Matemática › Porcentagem · Tirar dúvida',
     },
     {
       icone: 'cronograma',
@@ -48,14 +53,20 @@ export class Features {
     {
       icone: 'flashcards',
       titulo: 'Flashcards',
-      descricao: 'Revise em cartões de pergunta e resposta e acompanhe seus acertos ao final da rodada.',
-      exemplo: 'Ex.: “Quando se usa crase?” · vire o cartão',
+      descricao: 'A IA cria cartões dos tópicos que você ainda não concluiu, ou use o banco pronto da equipe. Depois, revise só os que errou até acertar todos.',
+      exemplo: 'Ex.: 8 cartões de Matemática · revisar os 2 que errei',
     },
     {
       icone: 'quiz',
       titulo: 'Quiz IA',
       descricao: 'Escolha a matéria e responda questões, com a correção e o porquê de cada resposta na hora.',
       exemplo: 'Ex.: 5 questões de Matemática · 4 de 5',
+    },
+    {
+      icone: 'prova',
+      titulo: 'Provas',
+      descricao: 'Envie a prova real do ENEM e o gabarito oficial do INEP e faça um simulado com tempo. A correção usa só o gabarito oficial.',
+      exemplo: 'Ex.: ENEM 2023 · Matemática · 31 de 44',
     },
     {
       icone: 'progresso',
@@ -68,7 +79,7 @@ export class Features {
   // signal: o app é zoneless
   readonly indiceAtivo = signal(0);
 
-  /** No celular os seis cartões viram carrossel: a bolinha leva até o cartão. */
+  /** No celular os cartões viram carrossel: a bolinha leva até o cartão. */
   irPara(indice: number): void {
     const trilho = this.trilho()?.nativeElement;
     const cartao = trilho?.children[indice] as HTMLElement | undefined;
