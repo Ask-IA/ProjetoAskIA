@@ -2,43 +2,9 @@
  *
  * Tamanhos da gaveta em rem: com a letra ampliada, o próprio painel também
  * cresce (quem precisa de letra grande precisa conseguir ler as opções).
- * O botão flutuante fica em px para não cobrir a tela na letra superampliada.
  */
 
-/* ---------- botão fixo na borda direita ----------
-   Fica a 28% da altura, e não no meio: no meio fica o botão do VLibras. */
-.botao-flutuante {
-  position: fixed;
-  z-index: 1000;
-  right: 0;
-  top: 28%;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px 0 0 12px;
-  background: var(--acento);
-  color: var(--acento-texto);
-  box-shadow: var(--sombra-flutuante);
-}
-.botao-flutuante:hover { background: var(--acento-hover); }
-
-.contador {
-  position: absolute;
-  top: -6px;
-  left: -6px;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  border-radius: 999px;
-  border: 2px solid var(--acento);
-  background: var(--cartao);
-  color: var(--texto);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 16px;
-  text-align: center;
-}
+/* O botão que abre a gaveta agora é o BotaoAcessibilidade (shared/botao-acessibilidade). */
 
 .parar-leitura {
   position: fixed;

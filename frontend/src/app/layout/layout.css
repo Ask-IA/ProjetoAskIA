@@ -71,6 +71,24 @@
 }
 
 /* Abas de Praticar (Quiz IA | Flashcards) e de Plano (Matérias | Cronograma) */
+/* Celular: linha do botão de acessibilidade, no topo do conteúdo */
+.topo-celular {
+  padding: 12px 16px 0;
+}
+
+/* Celular, tela do Ask IA (conversa que rola por dentro, campo fixo embaixo): o conteúdo
+   tem a altura exata acima da barra de baixo, e o Ask IA ocupa o que sobra depois das
+   linhas do topo (acessibilidade e, se houver, o lembrete do temporizador). */
+@media (max-width: 767px) {
+  .conteudo:has(> app-ask-ia) {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--altura-barra-celular));
+    min-height: 0;
+  }
+  .conteudo:has(> app-ask-ia) > :not(app-ask-ia) { flex-shrink: 0; }
+}
+
 .abas-grupo {
   display: flex;
   gap: 6px;
@@ -117,7 +135,8 @@
 
   .barra-celular,
   .abas-grupo,
-  .indicador-celular {
+  .indicador-celular,
+  .topo-celular {
     display: none;
   }
 
@@ -196,6 +215,14 @@
     margin-top: auto;
     padding-top: 16px;
   }
+}
+
+/* Telas baixas (notebook de 768 px de altura, com as barras do navegador): a linha
+   "Acessibilidade" no rodapé do menu fez o menu passar da altura da janela. Os itens
+   ficam um pouco mais baixos, e o menu continua cabendo sem rolar. */
+@media (min-width: 768px) and (max-height: 760px) {
+  .lista a { padding-block: 7px; }
+  .rodape-menu { gap: 8px; padding-top: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

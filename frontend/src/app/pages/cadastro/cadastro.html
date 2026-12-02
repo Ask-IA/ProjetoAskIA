@@ -1,6 +1,10 @@
 <!-- src/app/pages/cadastro/cadastro.html -->
 
 <div class="auth-pagina">
+  <!-- Acessibilidade acima do cartão, no fluxo da página: quem precisa de letra ampliada
+       precisa dela já para entrar, e o botão não cobre nenhum campo -->
+  <app-botao-acessibilidade class="auth-acessibilidade" modo="topo" />
+
   <main class="auth-cartao">
     <a routerLink="/" class="auth-marca" aria-label="Ask.IA, voltar para o início">
       <span class="logo-quadro"><app-icone nome="logo" [tamanho]="20" /></span>

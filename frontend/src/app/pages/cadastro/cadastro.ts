@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { Icone } from '../../shared/icone';
+import { BotaoAcessibilidade } from '../../shared/botao-acessibilidade/botao-acessibilidade';
 
 /** Tamanho mínimo da senha. O MESMO valor é validado no backend (UserService). */
 export const TAMANHO_MINIMO_SENHA = 6;
@@ -16,7 +17,7 @@ function passwordsMatchValidator(group: AbstractControl): ValidationErrors | nul
 
 @Component({
   selector: 'app-cadastro',
-  imports: [RouterLink, ReactiveFormsModule, Icone],
+  imports: [RouterLink, ReactiveFormsModule, Icone, BotaoAcessibilidade],
   templateUrl: './cadastro.html',
   styleUrl: './cadastro.css',
 })

@@ -13,6 +13,7 @@ import {
 } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { Icone } from '../../shared/icone';
+import { BotaoAcessibilidade } from '../../shared/botao-acessibilidade/botao-acessibilidade';
 
 /** Mesmo valor do Cadastro (TAMANHO_MINIMO_SENHA) — o backend valida os dois do mesmo jeito. */
 const TAMANHO_MINIMO_SENHA = 6;
@@ -25,7 +26,7 @@ function passwordsMatchValidator(group: AbstractControl): ValidationErrors | nul
 
 @Component({
   selector: 'app-redefinir-senha',
-  imports: [RouterLink, ReactiveFormsModule, Icone],
+  imports: [RouterLink, ReactiveFormsModule, Icone, BotaoAcessibilidade],
   templateUrl: './redefinir-senha.html',
   styleUrl: './redefinir-senha.css',
 })

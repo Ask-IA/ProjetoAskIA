@@ -11,10 +11,11 @@ import { RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { Icone } from '../../shared/icone';
+import { BotaoAcessibilidade } from '../../shared/botao-acessibilidade/botao-acessibilidade';
 
 @Component({
   selector: 'app-esqueci-senha',
-  imports: [RouterLink, ReactiveFormsModule, Icone],
+  imports: [RouterLink, ReactiveFormsModule, Icone, BotaoAcessibilidade],
   templateUrl: './esqueci-senha.html',
   styleUrl: './esqueci-senha.css',
 })

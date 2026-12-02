@@ -20,6 +20,7 @@ import { Icone, NomeIcone } from '../shared/icone';
 import { ContaAcoes } from './conta-acoes/conta-acoes';
 import { IndicadorTemporizador } from './indicador-temporizador/indicador-temporizador';
 import { TemporizadorService } from '../services/temporizador.service';
+import { BotaoAcessibilidade } from '../shared/botao-acessibilidade/botao-acessibilidade';
 
 interface ItemMenu {
   rotulo: string;
@@ -53,7 +54,7 @@ const GRUPOS: Record<NomeGrupo, { rotulo: string; icone: NomeIcone; abas: ItemMe
 @Component({
   selector: 'app-layout',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, Icone, ContaAcoes, IndicadorTemporizador],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, Icone, ContaAcoes, IndicadorTemporizador, BotaoAcessibilidade],
   templateUrl: './layout.html',
   styleUrl: './layout.css',
 })

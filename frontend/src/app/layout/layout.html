@@ -50,6 +50,12 @@
   </nav>
 
   <main class="conteudo">
+    <!-- Celular: acessibilidade no topo do conteúdo, no fluxo da página (não cobre nada).
+         No computador ela fica no menu lateral, junto do "Modo escuro". -->
+    <div class="topo-celular">
+      <app-botao-acessibilidade modo="topo" />
+    </div>
+
     <!-- Celular: lembrete do temporizador fora de Matérias -->
     @if (!emMaterias()) {
       <app-indicador-temporizador class="indicador-celular" modo="topo" />

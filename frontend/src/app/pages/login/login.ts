@@ -3,11 +3,12 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { Icone } from '../../shared/icone';
+import { BotaoAcessibilidade } from '../../shared/botao-acessibilidade/botao-acessibilidade';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-login',
-  imports: [RouterLink, ReactiveFormsModule, Icone],
+  imports: [RouterLink, ReactiveFormsModule, Icone, BotaoAcessibilidade],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })

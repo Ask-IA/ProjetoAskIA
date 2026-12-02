@@ -20,7 +20,7 @@
 .links { display: none; }
 .links > a { color: var(--texto-suave); font-weight: 500; }
 .links > a:hover { color: var(--texto); }
-.acoes { display: flex; gap: 10px; margin-left: 8px; }
+.acoes { display: flex; align-items: center; gap: 10px; margin-left: 8px; }
 
 .acoes-celular { display: flex; align-items: center; gap: 4px; }
 .acoes-celular .btn-tinta { min-height: 40px; padding: 8px 14px; border-radius: 10px; font-size: .875rem; }

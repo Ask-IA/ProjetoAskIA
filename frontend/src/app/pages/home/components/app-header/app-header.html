@@ -11,6 +11,7 @@
       <a href="#como-funciona">Como funciona</a>
       <a href="#sobre">Sobre</a>
       <span class="acoes">
+        <app-botao-acessibilidade modo="icone" />
         <a routerLink="/login" class="btn-tinta">Entrar</a>
         <a routerLink="/cadastro" class="btn-acento">Criar conta grátis</a>
       </span>
@@ -18,6 +19,7 @@
 
     <!-- Celular -->
     <div class="acoes-celular">
+      <app-botao-acessibilidade modo="icone" />
       <a routerLink="/login" class="btn-tinta">Entrar</a>
       <button type="button" class="btn-icone botao-menu" (click)="alternarMenu()"
               [attr.aria-expanded]="menuAberto()" aria-controls="menu-landing"

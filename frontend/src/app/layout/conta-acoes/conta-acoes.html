@@ -14,6 +14,8 @@
 
 @if (modo() === 'menu') {
   <div class="conta">
+    <!-- Acessibilidade junto do "Modo escuro" (antes era um botão flutuante na borda direita) -->
+    <app-botao-acessibilidade modo="menu" />
     <ng-container [ngTemplateOutlet]="interruptorTema" />
 
     <div class="usuario">

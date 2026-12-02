@@ -14,12 +14,13 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { TemaService } from '../../core/tema.service';
 import { Icone } from '../../shared/icone';
+import { BotaoAcessibilidade } from '../../shared/botao-acessibilidade/botao-acessibilidade';
 
 let proximoId = 0;
 
 @Component({
   selector: 'app-conta-acoes',
-  imports: [Icone, NgTemplateOutlet],
+  imports: [Icone, NgTemplateOutlet, BotaoAcessibilidade],
   templateUrl: './conta-acoes.html',
   styleUrl: './conta-acoes.css',
   host: {

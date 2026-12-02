@@ -1,0 +1,65 @@
+/* src/app/shared/botao-acessibilidade/botao-acessibilidade.css
+ * Sempre no fluxo da página (nada de position: fixed): o botão nunca cobre outro controle.
+ * Tamanhos em px, como no antigo botão flutuante: com a letra superampliada ele não
+ * cresce a ponto de empurrar o resto da tela. */
+
+:host { display: flex; justify-content: flex-end; }
+
+.botao-acess {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px; /* alvo de toque */
+  border-radius: var(--raio-pequeno);
+  font-weight: 600;
+}
+
+/* Menu lateral: mesma linha visual do "Modo escuro", logo acima dele */
+.botao-acess.menu {
+  width: 100%;
+  padding: 8px 12px;
+  color: var(--texto-menu);
+  font-size: .875rem;
+  font-weight: 500;
+}
+.botao-acess.menu:hover { background: color-mix(in srgb, var(--texto) 6%, transparent); }
+.botao-acess.menu .contador { position: static; margin-left: auto; }
+
+/* Topo do conteúdo (celular) e telas de login: pílula com ícone + texto */
+.botao-acess.topo {
+  margin-left: auto;
+  padding: 6px 14px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: var(--cartao);
+  color: var(--texto);
+  font-size: 14px;
+}
+.botao-acess.topo:hover { border-color: var(--acento); }
+
+/* Cabeçalho da landing: só o ícone */
+.botao-acess.icone {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  color: var(--texto);
+}
+.botao-acess.icone:hover { background: color-mix(in srgb, var(--texto) 6%, transparent); }
+
+.contador {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--acento);
+  color: var(--acento-texto);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+.botao-acess.topo .contador { position: static; }

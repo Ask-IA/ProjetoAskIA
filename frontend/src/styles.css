@@ -539,6 +539,8 @@ body:has(.conteudo .aviso-desfazer) .aviso-desfazer.aviso-temporizador {
 
 .auth-pagina {
   display: flex;
+  flex-direction: column; /* botão de acessibilidade em cima, cartão embaixo */
+  gap: 12px;
   align-items: center;
   justify-content: center;
   min-height: 100dvh;
@@ -549,6 +551,12 @@ body:has(.conteudo .aviso-desfazer) .aviso-desfazer.aviso-temporizador {
 @keyframes entrar-subindo {
   from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Acessibilidade alinhada à direita do cartão, acima dele */
+.auth-acessibilidade {
+  width: 100%;
+  max-width: 400px;
 }
 
 .auth-cartao {

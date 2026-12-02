@@ -1,16 +1,7 @@
 <!-- src/app/shared/painel-acessibilidade/painel-acessibilidade.html -->
 
-<button #botao type="button" class="botao-flutuante" (click)="alternarPainel()"
-        [attr.aria-expanded]="aberto()" aria-controls="painel-acessibilidade"
-        title="Acessibilidade">
-  <app-icone nome="acessibilidade" [tamanho]="26" />
-  <span class="so-leitor">
-    Acessibilidade{{ acess.ativas() ? ': ' + acess.ativas() + ' opções ligadas' : '' }}
-  </span>
-  @if (acess.ativas()) {
-    <span class="contador" aria-hidden="true">{{ acess.ativas() }}</span>
-  }
-</button>
+<!-- O botão que abre a gaveta é o BotaoAcessibilidade (menu lateral, topo do celular,
+     landing e login). Ele deixou de ser flutuante para não cobrir controles. -->
 
 <!-- Fica fora da gaveta: dá para parar a leitura com a gaveta fechada -->
 @if (acess.lendo()) {
@@ -20,7 +11,7 @@
   </button>
 }
 
-@if (aberto()) {
+@if (acess.painelAberto()) {
   <aside id="painel-acessibilidade" class="painel" role="dialog" aria-labelledby="titulo-acessibilidade">
     <header class="topo">
       <h2 #titulo id="titulo-acessibilidade" tabindex="-1">

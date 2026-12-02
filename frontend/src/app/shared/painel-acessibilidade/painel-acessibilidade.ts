@@ -1,17 +1,22 @@
 // src/app/shared/painel-acessibilidade/painel-acessibilidade.ts
 //
-// Botão "Acessibilidade" fixo na borda direita + a gaveta com as opções.
+// A gaveta com as opções de acessibilidade.
 //
-// Fica no app.html (raiz), não no layout: assim aparece em TODAS as telas —
+// Fica no app.html (raiz), não no layout: assim funciona em TODAS as telas —
 // landing, login, cadastro e simulado também. Quem precisa de letra ampliada
 // precisa dela já para conseguir fazer login.
+//
+// 02/12: o botão que abre a gaveta saiu daqui (era flutuante e, no celular, cobria
+// botões das telas). Agora é o BotaoAcessibilidade, colocado no menu lateral, no
+// topo do conteúdo no celular, na landing e no login. Aberto/fechado fica no
+// AcessibilidadeService, para qualquer um desses botões controlar a mesma gaveta.
 //
 // Este componente só desenha e repassa os toques. O estado, a persistência,
 // o leitor de texto e o VLibras ficam no AcessibilidadeService; o visual de
 // cada opção fica em src/acessibilidade.css.
 
 import { DOCUMENT } from '@angular/common';
-import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, viewChild } from '@angular/core';
 import {
   AcessibilidadeService, CICLOS, MAXIMO_ESPACO, NIVEIS_TEXTO, OpcaoCiclo,
   OpcaoLigaDesliga, OpcaoNivel, PADRAO,
@@ -63,18 +68,16 @@ export class PainelAcessibilidade {
   protected readonly niveisTexto = NIVEIS_TEXTO;
   protected readonly maximoEspaco = MAXIMO_ESPACO;
 
-  protected readonly aberto = signal(false);
   protected readonly config = this.acess.config;
   protected readonly nivelTexto = computed(() => NIVEIS_TEXTO[this.config().tamanhoTexto]);
 
-  private readonly botao = viewChild.required<ElementRef<HTMLButtonElement>>('botao');
   private readonly titulo = viewChild<ElementRef<HTMLElement>>('titulo');
 
   constructor() {
     // Ao abrir, o foco vai para o título da gaveta: quem usa teclado ou leitor
     // de tela fica sabendo que ela abriu e começa a navegar dali.
     effect(() => {
-      if (this.aberto()) this.titulo()?.nativeElement.focus();
+      if (this.acess.painelAberto()) this.titulo()?.nativeElement.focus();
     });
 
     // Auxílio de leitura: a máscara/guia segue o ponteiro (e o foco do teclado).
@@ -90,14 +93,8 @@ export class PainelAcessibilidade {
     });
   }
 
-  protected alternarPainel(): void {
-    this.aberto.update(aberto => !aberto);
-  }
-
   protected fechar(): void {
-    if (!this.aberto()) return;
-    this.aberto.set(false);
-    this.botao().nativeElement.focus();
+    this.acess.fecharPainel();
   }
 
   protected tocar(opcao: Opcao): void {

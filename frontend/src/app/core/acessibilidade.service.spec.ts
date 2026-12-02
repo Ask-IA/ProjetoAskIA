@@ -97,3 +97,45 @@ describe('AcessibilidadeService', () => {
     expect(servico.config().auxilioLeitura).toBe('nenhum');
   });
 });
+
+describe('Acessibilidade — gaveta aberta por botões em lugares diferentes', () => {
+  let servico: AcessibilidadeService;
+
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({});
+    servico = TestBed.inject(AcessibilidadeService);
+  });
+
+  it('abre e fecha pela mesma chamada, e o foco volta para o botão que abriu', () => {
+    const doMenu = document.createElement('button');
+    const doTopo = document.createElement('button');
+    document.body.append(doMenu, doTopo);
+
+    servico.alternarPainel(doTopo);
+    expect(servico.painelAberto()).toBe(true);
+
+    doMenu.focus();
+    servico.fecharPainel();
+    expect(servico.painelAberto()).toBe(false);
+    expect(document.activeElement).toBe(doTopo);
+
+    servico.alternarPainel(doMenu);
+    servico.alternarPainel(doMenu); // segundo toque no mesmo botão fecha
+    expect(servico.painelAberto()).toBe(false);
+
+    doMenu.remove();
+    doTopo.remove();
+  });
+
+  it('botão que saiu da tela não recebe o foco (e fechar de novo não faz nada)', () => {
+    const botao = document.createElement('button');
+    document.body.append(botao);
+    servico.alternarPainel(botao);
+    botao.remove();
+
+    expect(() => servico.fecharPainel()).not.toThrow();
+    expect(servico.painelAberto()).toBe(false);
+    expect(() => servico.fecharPainel()).not.toThrow();
+  });
+});

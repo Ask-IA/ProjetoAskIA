@@ -7,6 +7,14 @@
   height: calc(100dvh - var(--altura-barra-celular));
 }
 
+/* Celular: acima desta tela o layout pode pôr linhas (botão de acessibilidade, lembrete do
+   temporizador). Com altura fixa, o campo de texto descia para baixo da barra de navegação.
+   O layout dá ao conteúdo a altura certa (ver .conteudo:has(> app-ask-ia) no layout.css) e
+   esta tela ocupa só o que sobra. */
+@media (max-width: 767px) {
+  :host { flex: 1; min-height: 0; height: auto; }
+}
+
 /* ---------- Topo ---------- */
 
 .topo {

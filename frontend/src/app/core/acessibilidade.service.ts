@@ -126,12 +126,37 @@ export class AcessibilidadeService {
 
   readonly config = signal<ConfigAcessibilidade>(lerSalvo());
 
-  /** Quantas opções estão fora do padrão (aparece no botão flutuante). */
+  /** Quantas opções estão fora do padrão (aparece no botão "Acessibilidade"). */
   readonly ativas = computed(() => {
     const atual = this.config();
     return (Object.keys(PADRAO) as (keyof ConfigAcessibilidade)[])
       .filter(chave => atual[chave] !== PADRAO[chave]).length;
   });
+
+  // ---------- gaveta (painel) ----------
+  // O botão deixou de ser flutuante: agora existe em vários lugares (menu lateral, topo do
+  // celular, landing, login). A gaveta continua uma só, no app.html, e o estado fica aqui
+  // para qualquer um desses botões abrir e fechar a mesma gaveta.
+  readonly painelAberto = signal(false);
+  /** Botão que abriu a gaveta: o foco volta para ele ao fechar (teclado e leitor de tela). */
+  private origemPainel: HTMLElement | null = null;
+
+  alternarPainel(origem: HTMLElement): void {
+    if (this.painelAberto()) {
+      this.fecharPainel();
+      return;
+    }
+    this.origemPainel = origem;
+    this.painelAberto.set(true);
+  }
+
+  fecharPainel(): void {
+    if (!this.painelAberto()) return;
+    this.painelAberto.set(false);
+    // Se o botão saiu da tela (trocou de rota com a gaveta aberta), o foco fica onde está.
+    if (this.origemPainel?.isConnected) this.origemPainel.focus();
+    this.origemPainel = null;
+  }
 
   // ---------- leitor de texto ----------
   readonly suportaLeitor = typeof window !== 'undefined' && 'speechSynthesis' in window;

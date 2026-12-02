@@ -1,10 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icone } from '../../../../shared/icone';
+import { BotaoAcessibilidade } from '../../../../shared/botao-acessibilidade/botao-acessibilidade';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, Icone],
+  imports: [RouterLink, Icone, BotaoAcessibilidade],
   templateUrl: './app-header.html',
   styleUrl: './app-header.css',
   host: { '(keydown.escape)': 'fecharMenu()' },
