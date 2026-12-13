@@ -83,6 +83,13 @@
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- CORREÇÃO (auditoria de QA de 13/12/2026): só para IaApplicationTests (perfil "test",
+             ver application-test.properties) não exigir um Postgres de verdade no ar. -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
     <dependencyManagement>
         <dependencies>

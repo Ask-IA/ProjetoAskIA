@@ -46,7 +46,13 @@ services:
       RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-onboarding@resend.dev}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
     ports:
-      - "8080:8080"
+      # CORREÇÃO (auditoria de QA/segurança de 13/12/2026): publicar em todas as
+      # interfaces ("8080:8080") deixava qualquer um acessar o backend direto,
+      # pulando o nginx — e com isso falsificar livremente X-Real-IP/
+      # X-Forwarded-For, furando o rate limiter (ver RateLimitInterceptor.java).
+      # Só em 127.0.0.1: continua acessível em localhost:8080 para quem
+      # desenvolve na própria máquina, mas não de fora (ex.: numa VM na nuvem).
+      - "127.0.0.1:8080:8080"
     depends_on:
       db:
         condition: service_healthy

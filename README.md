@@ -88,7 +88,9 @@ Se a chamada à IA falhar (API fora do ar, limite de uso, chave inválida, etc.)
    docker compose up -d --build
    ```
 
-3. Acesse a aplicação em [http://localhost:4200](http://localhost:4200). O backend fica exposto em `http://localhost:8080` e o Postgres em `localhost:5432`.
+3. Acesse a aplicação em [http://localhost:4200](http://localhost:4200). O backend fica exposto em `http://localhost:8080` e o Postgres em `localhost:5433` — ambos **só em localhost** (`127.0.0.1`), não em todas as interfaces de rede.
+
+> **Nota de segurança:** o backend confia no cabeçalho `X-Real-IP` (definido pelo nginx do frontend) para aplicar o limite de tentativas de login/cadastro por IP. Se o backend for publicado em outra interface além de `127.0.0.1`, qualquer um pode acessá-lo direto, pular o nginx e falsificar esse cabeçalho, furando o limite. Por isso a porta 8080 do `docker-compose.yml` é publicada só em `127.0.0.1:8080:8080`; não exponha essa porta publicamente sem revisar essa proteção.
 
 ### Sobre o schema do banco
 

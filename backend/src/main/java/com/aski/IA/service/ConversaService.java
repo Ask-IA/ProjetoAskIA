@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -59,6 +60,13 @@ public class ConversaService {
     private final UserRepository userRepository;
     private final int limiteDiario;
     private final ZoneId fusoDoLimite;
+
+    // CORREÇÃO (auditoria de QA/segurança de 13/12/2026): trava condição de corrida
+    // (TOCTOU) em registrarInteracao() — duas requisições simultâneas do MESMO usuário
+    // no último crédito da cota liam "cotaAntes.restantes() <= 0" como falso para as
+    // duas antes de qualquer uma salvar, furando o limite diário. Uma trava por
+    // usuário (não global) evita isso sem serializar usuários diferentes entre si.
+    private final ConcurrentHashMap<Long, Object> travasPorUsuario = new ConcurrentHashMap<>();
 
     public ConversaService(ConversaRepository conversaRepository,
                            MensagemRepository mensagemRepository,
@@ -130,31 +138,35 @@ public class ConversaService {
                 : converter(AreaEnem.class, resposta.area(), "Área inválida.");
 
         // Antes de criar qualquer coisa: sem cota, nada é gravado (nem conversa vazia).
-        CotaDTO cotaAntes = cota(usuarioId);
-        if (cotaAntes.restantes() <= 0) {
-            throw new LimiteDiarioExcedidoException("Limite diário de " + limiteDiario + " perguntas atingido.");
+        // Travado por usuário (ver travasPorUsuario) para duas requisições simultâneas
+        // do mesmo usuário não lerem a mesma cota "restante" antes de qualquer gravar.
+        synchronized (travasPorUsuario.computeIfAbsent(usuarioId, k -> new Object())) {
+            CotaDTO cotaAntes = cota(usuarioId);
+            if (cotaAntes.restantes() <= 0) {
+                throw new LimiteDiarioExcedidoException("Limite diário de " + limiteDiario + " perguntas atingido.");
+            }
+
+            ConversaModel conversa = dto.conversaId() == null
+                    ? novaConversa(usuarioId, pergunta)
+                    : buscarDoUsuario(usuarioId, dto.conversaId());
+
+            List<PassoResposta> passos = resposta.passos().stream()
+                    .map(p -> new PassoResposta(p.titulo().trim(), p.conteudo().trim(), textoOuNulo(p.formula())))
+                    .toList();
+            TenteVoceDTO tente = resposta.tenteVoce();
+
+            mensagemRepository.save(MensagemModel.doAluno(conversa, modo, pergunta));
+            mensagemRepository.save(MensagemModel.daIa(conversa, modo, textoOuNulo(resposta.topico()), passos,
+                    tente == null ? null : textoOuNulo(tente.pergunta()),
+                    tente == null ? null : textoOuNulo(tente.resposta())));
+
+            conversa.setAtualizadaEm(LocalDateTime.now());
+            if (conversa.getArea() == null && area != null) {
+                conversa.setArea(area); // a conversa fica com a primeira área identificada
+            }
+            ConversaResumoDTO resumo = paraResumo(conversaRepository.save(conversa));
+            return new InteracaoResponseDTO(resumo, cotaAntes.restantes() - 1);
         }
-
-        ConversaModel conversa = dto.conversaId() == null
-                ? novaConversa(usuarioId, pergunta)
-                : buscarDoUsuario(usuarioId, dto.conversaId());
-
-        List<PassoResposta> passos = resposta.passos().stream()
-                .map(p -> new PassoResposta(p.titulo().trim(), p.conteudo().trim(), textoOuNulo(p.formula())))
-                .toList();
-        TenteVoceDTO tente = resposta.tenteVoce();
-
-        mensagemRepository.save(MensagemModel.doAluno(conversa, modo, pergunta));
-        mensagemRepository.save(MensagemModel.daIa(conversa, modo, textoOuNulo(resposta.topico()), passos,
-                tente == null ? null : textoOuNulo(tente.pergunta()),
-                tente == null ? null : textoOuNulo(tente.resposta())));
-
-        conversa.setAtualizadaEm(LocalDateTime.now());
-        if (conversa.getArea() == null && area != null) {
-            conversa.setArea(area); // a conversa fica com a primeira área identificada
-        }
-        ConversaResumoDTO resumo = paraResumo(conversaRepository.save(conversa));
-        return new InteracaoResponseDTO(resumo, cotaAntes.restantes() - 1);
     }
 
     // ---------- auxiliares ----------
