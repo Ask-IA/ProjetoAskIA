@@ -47,18 +47,28 @@ public class EmailService {
                 ? "" : nomeDoAluno.trim().split("\\s+")[0];
 
         String html = """
-                <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #1F2937;">
-                  <h2 style="color:#1D4ED8; margin-bottom: 4px;">Ask.IA</h2>
-                  <p>Oi%s,</p>
-                  <p>Recebemos um pedido para redefinir a sua senha. Clique no botão abaixo para escolher
-                  uma nova senha. Esse link vale por <strong>30 minutos</strong>.</p>
-                  <p style="margin: 24px 0;">
-                    <a href="%s" style="background:#1D4ED8; color:#ffffff; padding:12px 20px;
-                       border-radius:8px; text-decoration:none; display:inline-block;">Redefinir minha senha</a>
-                  </p>
-                  <p style="color:#6B7280; font-size: 14px;">
-                    Se você não pediu isso, pode ignorar este e-mail — sua senha continua a mesma.
-                  </p>
+                <div style="background:#F4F5F7; padding: 32px 16px; font-family: 'DM Sans', Arial, sans-serif;">
+                  <div style="max-width: 480px; margin: 0 auto; background:#FFFFFF; border-radius: 16px; overflow: hidden; border: 1px solid #E3E6EB;">
+                    <div style="background: linear-gradient(160deg, #0D0D14, #1E1E3A); padding: 28px 32px;">
+                      <span style="color:#FFFFFF; font-size: 22px; font-weight: 700; letter-spacing: -0.02em;">Ask.IA</span>
+                    </div>
+                    <div style="padding: 32px; color:#16181D;">
+                      <p style="margin: 0 0 16px; font-size: 15px; color:#16181D;">Oi%s,</p>
+                      <p style="margin: 0 0 24px; font-size: 15px; line-height: 1.6; color:#4A5160;">
+                        Recebemos um pedido para redefinir a sua senha. Clique no botão abaixo para
+                        escolher uma nova senha. Esse link vale por <strong>30 minutos</strong>.
+                      </p>
+                      <p style="margin: 0 0 28px; text-align: center;">
+                        <a href="%s" style="background:#1D4ED8; color:#ffffff; padding:14px 28px;
+                           border-radius:10px; text-decoration:none; display:inline-block;
+                           font-weight: 600; font-size: 15px;">Redefinir minha senha</a>
+                      </p>
+                      <p style="margin: 0; color:#6B7280; font-size: 13px; line-height: 1.5;">
+                        Se você não pediu isso, pode ignorar este e-mail — sua senha continua a mesma.
+                      </p>
+                    </div>
+                  </div>
+                  <p style="text-align:center; color:#9CA3AF; font-size: 12px; margin-top: 20px;">Ask.IA — assistente de estudos para o ENEM</p>
                 </div>
                 """.formatted(primeiroNome.isEmpty() ? "" : ", " + primeiroNome, link);
 
