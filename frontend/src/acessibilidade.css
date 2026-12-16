@@ -56,9 +56,9 @@ html[data-acess-espaco-letras="3"] body *:not(.katex, .katex *) { letter-spacing
 /* ================================================================
    3. CONTRASTE
    Como todas as cores do app são variáveis (regra de ouro do styles.css),
-   basta trocar as variáveis. O seletor inclui [data-tema] porque a landing
-   fixa o modo claro em trechos dela com esse atributo — sem isso, esses
-   trechos ignorariam o contraste.
+   basta trocar as variáveis. O seletor inclui [data-tema] porque algumas
+   seções da landing (o cartão do Ask IA e "Como funciona") fixam um modo
+   específico nesse atributo — sem isso, essas seções ignorariam o contraste.
    ================================================================ */
 
 /* Contraste escuro: fundo preto, texto branco, ação em amarelo (21:1 e 19,6:1) */

@@ -1,8 +1,11 @@
 <!-- src/app/pages/home/home.html
-     Landing em fundo branco (24/09). Sempre no modo claro, mesmo para quem
-     escolheu o modo escuro no app: data-tema="claro" fixa as cores aqui. -->
+     Landing em fundo branco (24/09), agora acompanhando o modo escolhido no
+     app (16/12): sem data-tema fixo aqui, as cores vem do <html data-tema>
+     que o TemaService controla antes mesmo do Angular carregar (index.html).
+     O cartao do Ask IA e a faixa "Como funciona" continuam fixos no modo
+     escuro de proposito (data-tema="escuro" em features.html / info.html). -->
 
-<div class="landing" data-tema="claro">
+<div class="landing">
   <!-- papel quadriculado de caderno atrás do topo -->
   <div class="quadriculado" aria-hidden="true"></div>
 

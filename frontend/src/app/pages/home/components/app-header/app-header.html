@@ -11,6 +11,12 @@
       <a href="#como-funciona">Como funciona</a>
       <a href="#sobre">Sobre</a>
       <span class="acoes">
+        <button type="button" class="btn-icone" role="switch" [attr.aria-checked]="tema.escuro()"
+                (click)="tema.alternar()"
+                [attr.aria-label]="tema.escuro() ? 'Mudar para o modo claro' : 'Mudar para o modo escuro'"
+                [title]="tema.escuro() ? 'Modo claro' : 'Modo escuro'">
+          <app-icone nome="lua" [tamanho]="19" />
+        </button>
         <app-botao-acessibilidade modo="icone" />
         <a routerLink="/login" class="btn-tinta">Entrar</a>
         <a routerLink="/cadastro" class="btn-acento">Criar conta grátis</a>
@@ -19,6 +25,12 @@
 
     <!-- Celular -->
     <div class="acoes-celular">
+      <button type="button" class="btn-icone" role="switch" [attr.aria-checked]="tema.escuro()"
+              (click)="tema.alternar()"
+              [attr.aria-label]="tema.escuro() ? 'Mudar para o modo claro' : 'Mudar para o modo escuro'"
+              [title]="tema.escuro() ? 'Modo claro' : 'Modo escuro'">
+        <app-icone nome="lua" [tamanho]="19" />
+      </button>
       <app-botao-acessibilidade modo="icone" />
       <a routerLink="/login" class="btn-tinta">Entrar</a>
       <button type="button" class="btn-icone botao-menu" (click)="alternarMenu()"

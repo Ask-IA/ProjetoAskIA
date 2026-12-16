@@ -165,9 +165,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* A landing é sempre clara: evita a faixa escura ao "puxar" a página no celular */
+/* Evita um fundo errado ao "puxar" a página no celular (overscroll): usa a
+   mesma cor de cartão da landing, que já acompanha o tema (16/12). */
 body:has(.landing) {
-  background: #FFFFFF;
+  background: var(--cartao);
 }
 
 /* O Preflight da v4 tirou o cursor de mão dos botões; devolvemos aqui */
@@ -657,10 +658,12 @@ body:has(.conteudo .aviso-desfazer) .aviso-desfazer.aviso-temporizador {
 .dica-senha.valida   { color: var(--sucesso); }
 
 /* ================================================================
-   9. LANDING (sempre no modo claro: <div class="landing" data-tema="claro">)
-   Fundo branco com detalhes em azul e preto, o quadriculado de caderno no
-   topo e o marca-texto como destaque. As faixas escuras ("Como funciona" e
-   o cartão do Ask IA) usam data-tema="escuro" e reaproveitam o modo escuro.
+   9. LANDING (acompanha o modo claro/escuro do app — 16/12)
+   Fundo claro com detalhes em azul e preto, o quadriculado de caderno no
+   topo e o marca-texto como destaque; no modo escuro, as mesmas variáveis
+   viram fundo escuro. As faixas que já eram escuras de propósito ("Como
+   funciona" e o cartão do Ask IA) continuam fixas com data-tema="escuro",
+   em qualquer tema — ver features.html / info.html.
    ================================================================ */
 
 .landing {
